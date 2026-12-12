@@ -1,61 +1,65 @@
 # Roadmap
 
-This roadmap records a staged direction, not fixed dates or promises.
+This roadmap records staged direction, not fixed dates or delivery promises.
 
-## Stage 0 — Design baseline
-- Preserve confirmed project goals and architecture.
-- Define boundaries between the core, domain systems, feature modules, games, and any future game engine.
-- Keep unresolved decisions visible.
-- Establish documentation and contribution practices.
+## Stage 0 — Architecture baseline
+- Preserve project goals and confirmed design principles.
+- Define boundaries between core runtime, domain systems, modules, games, and future engine integration.
+- Keep unresolved technical decisions visible.
+- Establish documentation, testing, and contribution practices.
 
-## Stage 1 — Minimal simulation core
-Candidate scope:
-- World instance lifecycle and identity.
-- Basic world clock and controlled time advancement.
-- Entity identity and minimal state model.
-- Event and scheduler foundation.
-- Module registration and dependency validation.
-- Logging and diagnostics.
-- Basic save/load interfaces.
-- Small repeatable test-world scenarios.
+## Stage 1 — 2D development core
+- Implement the minimum world-instance lifecycle.
+- Implement entity identity and the selected component/system model.
+- Implement world clock, event infrastructure, and persistence foundation.
+- Implement module registration, dependency checks, and diagnostics.
+- Establish versioned random streams and reproducible test scenarios.
+- Build a small 2D test world.
 
-The implementation language and internal entity model must be selected before implementation.
+## Stage 2 — 2D Earth/society simulation
+- Add basic geography and settlements.
+- Add life simulation and a small number of NPC agents.
+- Add households, relationships, organizations, and basic economy.
+- Add procedural world generation and name generation.
+- Validate coherent causality using a deliberately small city/region.
+- Add save/load, migration tests, and observability.
 
-## Stage 2 — First domain systems
-Build a small set of reusable systems for a single-city prototype, such as character lifecycle, relationships, geography, and basic economy. Keep systems independently testable and versioned.
+## Stage 3 — 2D core maturity
+- Improve performance, data migration, module compatibility, and testing.
+- Add local application and browser delivery paths as feasible.
+- Establish LAN multiplayer with host authority.
+- Add optional client assistance only after the authoritative baseline is reliable.
+- Publish stable 2D core interfaces and save schemas.
 
-## Stage 3 — Local application and browser paths
-- Implement Library-mode integration first.
-- Add native local application packaging.
-- Explore browser-compatible execution and local persistence.
-- Provide save export/import and recovery.
-- Establish resource caching and progressive loading foundations.
+## Stage 4 — Independent 3D core
+- Develop native 3D spatial and terrain capabilities.
+- Add 3D collision, pathfinding, interior spaces, and spatial streaming.
+- Implement 3D presentation integration separately from simulation.
+- Preserve shared dimension-independent systems through common contracts/libraries.
+- Do not require 2D runtime packages to include the 3D runtime.
 
-## Stage 4 — LAN multiplayer
-- Host-authoritative world sessions.
-- Join/leave flow and permission controls.
-- Validated client input.
-- Reliable save/checkpoint behavior.
-- LAN discovery and connection security.
+## Stage 5 — Dimension compatibility
+- Implement declared 3D-to-2D downgrade profiles where games support them.
+- Implement Save Dimension Expansion (SDE) for 2D-to-3D save conversion.
+- Add conversion preview, validation, backup, and rollback.
+- Test compatibility and data preservation across core versions.
 
-## Stage 5 — Optional client assistance
-Only after the host-authoritative baseline is reliable:
-- Explicit host, administrator, and device-owner permissions.
-- Task eligibility and scheduling.
-- Checkpointing and task recovery.
-- Result validation and safe reassignment.
-- Resource and thermal limits.
+## Stage 6 — Complete core and open-source release preparation
+- Complete API, module, save, and compatibility documentation.
+- Perform security, dependency-license, and data-integrity reviews.
+- Select and apply the final open-source license.
+- Ensure official 2D and 3D core source code is published under the chosen compatible licensing policy.
+- Tag and publish reproducible release artifacts.
 
-## Stage 6 — Advanced world scale and ecosystem
-- Advanced simulation levels of detail.
-- Progressive World Detail Streaming (PWDS) and adaptive chunk refinement.
-- Independent module repositories and third-party contribution workflow.
-- Optional cloud backup or dedicated hosting.
-- Future integration with a separately developed Lelele game engine.
+## Stage 7 — Independent game development and ecosystem
+- Develop separate 2D and 3D games against their respective core targets.
+- Grow the reusable module ecosystem.
+- Add optional cloud backup or dedicated hosting if justified.
+- Explore integration with a future Lelele game engine.
 
-## Immediate non-goals
-- Building every planned game simultaneously.
+## Non-goals for the early stages
+- Building every planned game at once.
 - Requiring a permanent central server.
 - Building a custom programming language before the core is stable.
 - Implementing all distributed-computation features before local simulation is reliable.
-- Selecting technology only because it is fashionable; toolchain size, cross-platform support, browser feasibility, maintainability, and the available development environment all matter.
+- Treating a proposed model-size target as a proven capability.
