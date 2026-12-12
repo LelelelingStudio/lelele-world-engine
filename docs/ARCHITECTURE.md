@@ -4,32 +4,60 @@
 
 LWE is organized into three levels:
 
-1. **Core runtime (Level 1)** — mandatory foundation shared by all games.
+1. **Core runtime (Level 1)** — mandatory foundational services shared by games.
 2. **Optional domain systems (Level 2)** — reusable groups of simulation capabilities selected by each game.
-3. **Feature modules (Level 3)** — smaller, independently reusable capabilities used by domain systems or games.
+3. **Feature modules (Level 3)** — smaller, independently reusable capabilities.
 
 A game assembles the systems and modules it needs and supplies its own rules, content, and initial world data.
 
-## 2. Core responsibilities
+## 2. Core family: 2D first, independent 3D later
 
-The core runtime is expected to provide foundational services such as:
+The development sequence starts with a 2D implementation and a 2D Earth/society simulation. This is a development strategy, not a permanent limit on LWE.
 
+The long-term target is two independent runtime/build targets:
+- **LWE 2D Core** — independently usable and distributable.
+- **LWE 3D Core** — independently usable and distributable, developed after the simulation foundation is mature.
+
+The two targets may share source libraries, data contracts, simulation systems, and standards. They must not be forcibly bundled into one runtime. A 2D game should not need to ship the 3D runtime.
+
+The shared simulation foundation should be dimension-independent wherever possible. Spatial features that genuinely differ by dimension may have separate implementations behind compatible interfaces.
+
+See [Core Family: 2D and 3D](CORE_FAMILY_2D_3D.md).
+
+## 3. Core responsibilities
+
+The core runtime is expected to provide:
 - World and world-instance lifecycle.
-- Entity identity and common state interfaces.
+- Entity identity and component/data contracts.
 - Simulation scheduling and controlled time advancement.
-- Event dispatch and deterministic/traceable processing where practical.
+- Event dispatch and traceable processing.
 - Module discovery, dependency validation, activation, deactivation, and version compatibility.
 - Persistence interfaces and save/load coordination.
 - Logging, diagnostics, permissions, and runtime status.
 - Extension points for game-specific systems.
 - Interfaces for local, browser, and future networked execution.
+- Seeded random-stream services for reproducible generation and simulation tasks.
 
-The exact internal design (for example ECS versus another entity model) remains an implementation decision. ECS is a candidate because it can support data-oriented simulation and modular systems, but it is not yet locked in.
+## 4. Simulation infrastructure
 
-## 3. Domain systems
+The current design includes the following foundational systems:
 
-Potential Level 2 systems include:
+- **ECS / Entity foundation** — entity identity, components, systems, and relationship graph.
+- **LEI** — event scheduling, causal relationships, transactional processing, and recovery.
+- **LTDS** — local time domains with configurable rates and boundary behavior.
+- **LSI** — spatial hierarchy, geography, chunks, queries, interiors, and streaming.
+- **LLSI** — life and lifecycle simulation.
+- **LIAI / LNAI** — shared intelligence infrastructure and lightweight agent runtime.
+- **LSSI** — society simulation, coordinating economy, politics, organizations, social structure, institutions, and history.
+- **LRE** — configurable, versioned rules execution.
+- **AMSA** — adaptive multi-scale simulation fidelity across systems.
+- **LWGS / WSS / LNG** — procedural world generation, seed management, and linguistic name generation.
 
+These are design-level boundaries. Detailed specifications and implementation sequencing are maintained in their dedicated documents.
+
+## 5. Domain systems
+
+Potential domain systems include:
 - Character and life simulation.
 - Family and social relationships.
 - Economy and trade.
@@ -40,84 +68,55 @@ Potential Level 2 systems include:
 - Culture and social behavior.
 - Fictional cultivation/progression systems.
 
-A game selects the systems it needs. A system should declare its dependencies, compatibility range, data schema, and exposed interfaces.
+A game selects the systems it needs. Systems declare dependencies, compatibility ranges, data schemas, and exposed interfaces.
 
-## 4. Feature modules
+## 6. Module system
 
-Potential Level 3 modules include:
+Modules must support independent versioning, declared dependencies/conflicts, permissions, data migration, and safe activation/deactivation. Shared base modules may be extended by game-specific modules without forcing genre-specific behavior into the base.
 
-- Age and lifecycle rules.
-- Personality traits.
-- Household membership and kinship links.
-- Occupations and work schedules.
-- Education stages.
-- Housing and property.
-- Transactions and market prices.
-- Local events and scheduled checks.
-- Character needs and routine behaviors.
+See [Module System](MODULE_SYSTEM.md).
 
-These examples are design candidates, not an implementation checklist.
-
-## 5. Runtime separation
+## 7. Runtime modes
 
 The same simulation logic should be reusable through multiple hosting modes:
-
 - **Library mode**: simulation core runs inside the game process.
-- **Standalone mode**: simulation core runs as a separate process and communicates through a documented IPC/API boundary.
+- **Standalone mode**: simulation core runs as a separate process and communicates through documented IPC/API.
 - **Browser mode**: browser-compatible build, potentially using WebAssembly, with browser storage and browser lifecycle constraints.
 
 The chosen direction is to design interfaces for both Library and Standalone modes, implement Library mode first, then add Standalone mode. Browser support is a planned delivery path; exact build technology remains open.
 
-## 6. Game and world instances
+## 8. Game and world instances
 
 - A game package may create multiple independent world instances.
 - Each world has a unique world ID, its own time and simulation state, and its own save data.
-- Creating, deleting, renaming, or switching worlds must not merge their state.
 - Multiple games may reuse the same core and shared modules, but runtime world state remains isolated.
+- A save records core family/dimension, core and module versions, schema versions, and conversion history where applicable.
 
-## 7. Runtime adapters
+## 9. Dimension compatibility and save conversion
 
-Expected adapter boundaries:
+A 2D runtime may read supported 3D game data through a declared downgrade/compatibility profile. It must not silently delete source data; use a derived runtime view/copy and preserve unsupported data where feasible. Games that require essential 3D mechanics may be declared incompatible with 2D runtime.
 
-- Browser runtime and browser persistence.
-- Native desktop runtime.
-- Local networking for LAN multiplayer.
-- Future internet networking or dedicated-server hosting.
-- Future integration with a separately developed Lelele game engine.
+A 3D runtime may host 2D games. **Save Dimension Expansion (SDE)** is the proposed conversion process for expanding a 2D save into a 3D-capable save. It maps coordinates and adds spatial data using game-defined rules while preserving stable entity IDs and dimension-independent state. SDE must work on a copy/new branch, provide validation, retain the original save, and support rollback.
 
-A future game engine may embed LWE as a library/plugin, or LWE may be packaged with the engine where practical. This is a compatibility goal, not a current implementation dependency.
+## 10. World generation and intelligence
 
-## 8. Simulation scale
+World generation uses a master seed with independent, versioned random streams for geography, climate, ecology, culture, names, population, history, and other domains. Reproducibility requires matching seed derivation, generator/core/module versions, and configuration; a seed alone is not a complete save.
 
-The simulation should support different levels of detail:
+LIAI provides shared intelligence interfaces. LNAI runs many agents through a shared runtime. The proposed LWM-20 compact model has an approximate 20 MB target and is optional; the core must work without it. Model outputs are action proposals, not direct authoritative state changes.
 
-- Player-nearby area: detailed simulation.
+## 11. Simulation scale
+
+The simulation supports different levels of detail:
+- Player-nearby or critical area: detailed simulation.
 - Distant areas in the same city: more abstract simulation.
-- Other cities/regions: higher-level aggregate simulation.
+- Other cities/regions: aggregate simulation.
 
-The system should be able to change simulation fidelity without changing the underlying identity of the world or creating contradictory state.
+AMSA coordinates fidelity changes. Important state and causal history must remain coherent when an area moves between detailed and aggregate simulation.
 
-## 9. Time and events
-
-The world needs a controllable clock with pause, speed adjustment, and time advancement. A hybrid event model is preferred:
-
-- Condition-triggered events.
-- Periodic checks.
-- Scheduled future checks.
-- Explicit causal links between events where relevant.
-
-Event scheduling must avoid unbounded event creation and runaway processing. The exact calendar model and tick semantics remain open.
-
-## 10. Presentation and diagnostics
-
-LWE should define two reusable developer/player-facing facilities:
+## 12. Presentation and diagnostics
 
 ### World Observatory
-
-A bilingual status and diagnostics panel showing relevant information such as world ID, simulation time, current region, character state, tick/scheduler status, pending events, active modules, performance, and save status. It should offer different information depths for ordinary players and developers. Its visual design must be original.
+A bilingual status and diagnostics panel showing world ID, simulation time, region, character state, scheduler status, pending events, active modules, performance, and save status. It offers different information depths for ordinary players and developers. Visual design must be original.
 
 ### World Command Center
-
-A bilingual command facility combining a command line with graphical assistance, command discovery, autocomplete, and permission-aware operations. It may support querying, administration, debugging, and extension workflows. It must not copy another game's command syntax or interface.
-
-Both are intended as core facilities with game-specific extensions and role-based permissions.
+A bilingual command facility combining command line with graphical assistance, command discovery, autocomplete, and permission-aware operations. It supports querying, administration, debugging, and extension workflows.
