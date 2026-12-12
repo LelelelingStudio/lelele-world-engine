@@ -1,74 +1,119 @@
 # Decisions and Open Questions
 
-This file distinguishes confirmed design direction from choices that have not yet been made. A discussion or proposal must not be treated as a final technical decision until explicitly accepted and recorded here.
+This file distinguishes confirmed project direction from proposals and unresolved implementation choices. A design name does not imply that a subsystem has already been implemented.
 
-## Confirmed direction
+## Confirmed project direction
 
-| Topic | Current decision |
+| Topic | Current direction |
 |---|---|
-| Product identity | Lelele World Engine / LWE; a modular world-simulation core, not currently a standalone game engine |
-| Development priority | Build the reusable simulation core before a specific game |
+| Project identity | Lelele World Engine / LWE; a modular world-simulation core |
+| Development sequence | Start with 2D core development and a 2D Earth simulation; develop 3D core capabilities afterward |
+| Long-term core family | Independent 2D Core and 3D Core build/runtime targets |
+| Core relationship | Share common libraries and standards where useful; do not forcibly bundle the two runtimes |
+| Game development | 2D and 3D games are separate development targets after the core foundation matures |
+| 3D-to-2D compatibility | Use declared downgrade rules and derived runtime views; do not silently destroy original 3D save data |
+| 2D-to-3D conversion | Provide Save Dimension Expansion (SDE) with game-defined spatial expansion rules |
+| SDE safety | Preserve original save; use copy/branch, validation, preview, backup, and rollback |
+| Shared systems | Dimension-independent life, society, economy, events, time, AI interfaces, and module standards should be reusable |
 | Architecture | Three levels: core runtime, optional domain systems, feature modules |
-| Module reuse | Shared base modules with game-specific extensions |
-| Module ecosystem | Modules should be independently reusable and forkable where practical |
-| World scope | Architect for a large/planet-scale world; begin implementation with a single-city scenario |
-| World independence | Each game can contain multiple isolated world instances |
-| Simulation philosophy | World systems and NPCs should not treat the player as the center of existence |
+| World generation | Procedural generation must be coherent and constraint-validated, not arbitrary random selection |
+| Seed management | Use a master world seed and independent versioned random streams for generation domains |
+| Reproducibility | Requires seed, generator version, core/module versions, and configuration—not seed alone |
+| Name generation | Generate names from linguistic rules and context, not only a fixed complete-name list |
+| Shared AI | All LWE games should be able to reuse common intelligence infrastructure |
+| Lightweight agents | Shared LNAI runtime processes many agents; do not create one OS process/model copy per NPC |
+| Compact model | LWM-20 is a proposed optional ~20 MB target, not an implemented/validated model |
+| AI authority | AI proposes actions; domain systems validate and LEI commits authoritative changes |
+| AI fallback | Core simulation must function without loading an AI model |
+| Society simulation | Shared LSSI umbrella for configurable economy, politics, organizations, social structures, institutions, and history |
+| Adaptive fidelity | AMSA is a cross-system multi-scale simulation direction |
 | Runtime modes | Design for Library and Standalone; implement Library first, Standalone later |
-| Browser delivery | Browser execution is a target; local browser storage and offline asset caching are planned |
-| Server requirement | No mandatory purchased server or always-on owner-operated server for local play |
+| Browser delivery | Browser execution is a target; local storage/offline caching are planned |
+| Server requirement | No mandatory purchased or always-on owner-operated server for local play |
 | Multiplayer | LAN multiplayer; host-authoritative simulation first |
 | Client computation | Off by default; requires host-owner permission, admin delegation, and device-owner consent |
-| Host migration | Graceful and unexpected migration desired, guarded by explicit authorization and unique host ownership |
 | Client caches | Client requests nearby environment data; host retains complete authoritative save |
 | Chunk model | Uniform square base chunks with adaptive internal subdivision |
-| Detail streaming | Progressive geometric/content refinement under PWDS |
-| Loading controls | User-configurable chunk range; host cap in multiplayer; adaptive runtime limits |
-| LOD constraint | Detail level cannot increase with distance |
-| Unloading | Intelligent unloading; memory eviction does not delete world data |
-| Updates | Incremental chunk updates with versions and validation |
+| Detail streaming | Progressive World Detail Streaming (PWDS) |
 | Diagnostics | Original bilingual World Observatory |
 | Commands | Bilingual World Command Center: command line plus graphical assistance |
 | Languages | Simplified Chinese and English at minimum |
+
+## Proposed system names
+
+These names are current architecture labels and may be refined before implementation:
+
+- ECS / Entity Relationship Graph (ERG)
+- LEI — Lelele Event Infrastructure
+- LTDS — Local Time Domain System
+- LSI — Lelele Spatial Infrastructure
+- LLSI — Lelele Life Simulation Infrastructure
+- LIAI — Lelele Intelligence Infrastructure
+- LNAI — Lelele Native Agent Intelligence
+- LWM-20 — proposed compact model target
+- LAMS — proposed adaptive memory system; detailed design pending
+- LWGS — Lelele World Generation System
+- WSS — World Seed System
+- LNG — Lelele Name Generation System
+- LSSI — Lelele Society Simulation Infrastructure
+- LESI — Economic Simulation
+- LPSI — Political Simulation
+- LOI — Organization Infrastructure
+- LCSI — Social Structure and Relationships
+- LISI — Institutions and Rules
+- LHSI — History and Social Change
+- LRE — Lelele Rules Engine
+- AMSA — Adaptive Multi-Scale Simulation Architecture
+- PWDS — Progressive World Detail Streaming
+- SDE — Save Dimension Expansion
 
 ## Important technical clarifications
 
 - Static hosting distributes files; it does not keep a simulation running after the browser closes.
 - Browser storage can be quota-limited or cleared. Save export/import and backups are required.
 - Client environment caches are not substitutes for the host's complete authoritative save.
-- The 125% capacity idea means 100% expected demand plus 25% reserve headroom, not continuous 125% utilization.
+- The 125% capacity concept means 100% expected workload plus 25% reserve headroom, not continuous 125% utilization.
 - Network distance (latency) and world-space distance are separate scheduling factors.
 - Client-computed results remain untrusted until host validation.
 - Host migration must prevent split-brain operation. If unique authority cannot be established, pause safely.
+- A 20 MB model file size does not guarantee broad language capability or low runtime memory; benchmarks are required.
+- Same seed does not guarantee identical output across changed generator/module versions or nondeterministic external inputs.
+- 2D compatibility cannot reproduce game mechanics that inherently require 3D simulation.
 
-## Open decisions
-
-These are not finalized:
+## Open implementation decisions
 
 1. Implementation language and toolchain.
 2. Final open-source license for new LWE code.
-3. Exact time/calendar model: a configurable foundation is a candidate, but no option has been confirmed.
-4. Tick duration, scheduling semantics, deterministic replay requirements, and event ordering.
-5. Entity model: ECS is a candidate, not a final commitment.
-6. Module manifest format, package format, dependency resolver, and module sandbox.
-7. Save format, migration strategy, and backup implementation.
-8. Browser build strategy and exact WebAssembly scope.
-9. Native packaging and cross-platform distribution details.
-10. Chunk dimensions, coordinate system, serialization, compression, and LOD algorithms.
-11. Network protocol, peer authentication, encryption, NAT traversal, and internet multiplayer design.
-12. Host migration consensus/fencing implementation and recovery guarantees.
-13. Client computation verification, fault tolerance, and practical reserve-capacity measurement.
-14. Permission/capability model for third-party modules and admin commands.
-15. Whether and how a future Lelele game engine embeds LWE.
+3. Exact time/calendar model, tick semantics, and deterministic replay requirements.
+4. ECS storage layout and query implementation.
+5. Module manifest, package format, dependency resolver, and sandbox.
+6. Save serialization, schema migration, and backup implementation.
+7. Browser build strategy and WebAssembly scope.
+8. Native packaging and cross-platform distribution.
+9. Chunk dimensions, coordinate conventions, serialization, compression, and LOD algorithms.
+10. Network protocol, peer authentication, encryption, NAT traversal, and internet multiplayer.
+11. Host migration fencing/consensus implementation and recovery guarantees.
+12. Client computation verification, fault tolerance, and reserve-capacity measurement.
+13. Exact 2D/3D shared-library boundaries and dimension compatibility profiles.
+14. SDE conversion schemas, preview UX, and game-specific conversion rules.
+15. LWM-20 architecture, training data, training approach, license, inference runtime, quality, and device benchmarks.
+16. LNAI scheduling, agent memory representation, and performance limits.
+17. WSS seed derivation algorithm and cross-platform reproducibility guarantees.
+18. LNG linguistic rule formats, quality evaluation, and collision strategy.
+19. AMSA aggregation/reconciliation algorithms and acceptable simulation fidelity.
+20. Permissions/capabilities for third-party modules and administration.
+21. Integration method for a future Lelele game engine.
 
 ## License note
 
-The license has not been selected. GPLv3 and AGPLv3 were discussed as candidates, but no decision has been made. GPL and AGPL have different obligations, especially around network-provided modified versions. Existing third-party code keeps its original license; for example, Godot source code under MIT cannot simply be relabeled as GPL. Any future reuse or modification must preserve applicable notices and comply with each dependency's license.
+The license has not been selected. GPLv3 and AGPLv3 were discussed as candidates. The project direction is that both official 2D and 3D core implementations will be open source when formally released. The exact license and repository-wide licensing policy must be selected before release.
+
+GPL and AGPL have different obligations, especially for modified versions offered over a network. Third-party code keeps its original license. For example, Godot source under MIT cannot simply be relabeled as GPL. Any reused code must preserve notices and comply with its original terms.
 
 ## Decision process
 
-When a decision is confirmed:
-1. Add or update the relevant design document.
+When a major direction is confirmed:
+1. Update the relevant design document.
 2. Record the choice and rationale here.
-3. Mark replaced decisions as superseded rather than silently deleting history.
-4. Use a pull request for review before merging substantial design changes into the default branch.
+3. Mark superseded choices rather than silently deleting important history.
+4. Use review branches/PRs for substantial or high-risk changes. Small documentation updates may be committed directly to the default branch when appropriate.
