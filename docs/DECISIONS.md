@@ -37,6 +37,13 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | Detail streaming | Progressive World Detail Streaming (PWDS) |
 | Diagnostics | Original bilingual World Observatory |
 | Commands | Bilingual World Command Center: command line plus graphical assistance |
+| Presentation separation | Rendering, animation, audio, and UI are separate from authoritative simulation |
+| 2D/3D presentation | Separate independently distributable presentation targets; do not force a 2D game to bundle 3D runtime |
+| Health and education | LHeSI and LEdSI are accepted optional Level 2 domain systems |
+| Justice and public safety | LJSi and LPSecI are accepted optional Level 2 domain systems |
+| Goals and tasks | LGOI is accepted as a general goal/task system for individuals and organizations |
+| Distributor autonomy | Downstream product teams may control their own packaging, official catalogs, mod services, branding, and release channels within component license terms |
+| Distribution management | LWEDM means LeleleWorldEngine Distribution Management; it is LWE-specific, not studio-wide |
 | Languages | Simplified Chinese and English at minimum |
 
 ## Proposed system names
@@ -66,6 +73,16 @@ These names are current architecture labels and may be refined before implementa
 - AMSA — Adaptive Multi-Scale Simulation Architecture
 - PWDS — Progressive World Detail Streaming
 - SDE — Save Dimension Expansion
+- LHeSI — Lelele Health Infrastructure
+- LEdSI — Lelele Education Infrastructure
+- LJSi — Lelele Justice Infrastructure
+- LPSecI — Lelele Public Safety Infrastructure
+- LGOI — Lelele Goals & Objectives Infrastructure
+- LNWI — Lelele Natural World Infrastructure
+- LRI — Lelele Rendering Infrastructure
+- LANI — Lelele Animation Infrastructure
+- LASI — Lelele Audio System Infrastructure
+- LWEDM — LeleleWorldEngine Distribution Management
 
 ## Important technical clarifications
 
@@ -79,6 +96,8 @@ These names are current architecture labels and may be refined before implementa
 - A 20 MB model file size does not guarantee broad language capability or low runtime memory; benchmarks are required.
 - Same seed does not guarantee identical output across changed generator/module versions or nondeterministic external inputs.
 - 2D compatibility cannot reproduce game mechanics that inherently require 3D simulation.
+- Rendering/animation LOD and simulation fidelity are separate controls; lowering visual detail must not silently discard authoritative simulation state.
+- LWEDM release-profile settings control one distributor's own products and services; they do not revoke rights granted by component licenses.
 
 ## Open implementation decisions
 
@@ -103,6 +122,12 @@ These names are current architecture labels and may be refined before implementa
 19. AMSA aggregation/reconciliation algorithms and acceptable simulation fidelity.
 20. Permissions/capabilities for third-party modules and administration.
 21. Integration method for a future Lelele game engine.
+22. Rendering backends and 2D/3D renderer implementation.
+23. Animation data format, runtime, and synchronization contracts.
+24. Audio backend, streaming, and codec policy.
+25. UI toolkit, input abstraction, and accessibility implementation.
+26. LWEDM permission bits, account model, release manifests, and service integration.
+27. Component-by-component license compatibility and distribution compliance.
 
 ## License note
 
