@@ -4,7 +4,7 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 
 ## Stage 0 — Architecture baseline
 - Preserve project goals and confirmed design principles.
-- Define boundaries between core runtime, domain systems, modules, games, and future engine integration.
+- Define boundaries between core runtime, domain systems, modules, games, presentation, distribution, and future engine integration.
 - Keep unresolved technical decisions visible.
 - Establish documentation, testing, and contribution practices.
 
@@ -23,6 +23,7 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Add procedural world generation and name generation.
 - Validate coherent causality using a deliberately small city/region.
 - Add save/load, migration tests, and observability.
+- Prototype selected domain systems only as required by the test simulation.
 
 ## Stage 3 — 2D core maturity
 - Improve performance, data migration, module compatibility, and testing.
@@ -30,6 +31,7 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Establish LAN multiplayer with host authority.
 - Add optional client assistance only after the authoritative baseline is reliable.
 - Publish stable 2D core interfaces and save schemas.
+- Establish the 2D renderer and presentation contracts without introducing a mandatory 3D runtime.
 
 ## Stage 4 — Independent 3D core
 - Develop native 3D spatial and terrain capabilities.
@@ -44,14 +46,22 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Add conversion preview, validation, backup, and rollback.
 - Test compatibility and data preservation across core versions.
 
-## Stage 6 — Complete core and open-source release preparation
+## Stage 6 — Presentation and ecosystem tooling
+- Mature shared UI/input, audio, asset metadata, and diagnostics contracts.
+- Add the independent animation and rendering implementations needed by each target.
+- Define LPM package manifests and dependency validation.
+- Define Mods-API and Mods-Dev runtime/development contracts.
+- Specify LWEDM release profiles, distributor roles, and official-service configuration.
+- Implement downstream distribution tooling only after component licensing and package boundaries are validated.
+
+## Stage 7 — Complete core and open-source release preparation
 - Complete API, module, save, and compatibility documentation.
 - Perform security, dependency-license, and data-integrity reviews.
 - Select and apply the final open-source license.
 - Ensure official 2D and 3D core source code is published under the chosen compatible licensing policy.
 - Tag and publish reproducible release artifacts.
 
-## Stage 7 — Independent game development and ecosystem
+## Stage 8 — Independent game development and ecosystem
 - Develop separate 2D and 3D games against their respective core targets.
 - Grow the reusable module ecosystem.
 - Add optional cloud backup or dedicated hosting if justified.
