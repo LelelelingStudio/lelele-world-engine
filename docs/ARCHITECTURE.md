@@ -50,25 +50,31 @@ The current design includes the following foundational systems:
 - **LIAI / LNAI** — shared intelligence infrastructure and lightweight agent runtime.
 - **LSSI** — society simulation, coordinating economy, politics, organizations, social structure, institutions, and history.
 - **LRE** — configurable, versioned rules execution.
-- **AMSA** — adaptive multi-scale simulation fidelity across systems.
+- **AMSA** — cross-system adaptive multi-scale simulation fidelity.
 - **LWGS / WSS / LNG** — procedural world generation, seed management, and linguistic name generation.
 
 These are design-level boundaries. Detailed specifications and implementation sequencing are maintained in their dedicated documents.
 
 ## 5. Domain systems
 
-Potential domain systems include:
-- Character and life simulation.
-- Family and social relationships.
-- Economy and trade.
-- Geography and settlements.
-- Organizations and institutions.
-- Politics and governance.
-- Education and research.
-- Culture and social behavior.
-- Fictional cultivation/progression systems.
+The planned optional domain-system catalog includes:
 
-A game selects the systems it needs. Systems declare dependencies, compatibility ranges, data schemas, and exposed interfaces.
+- **LHeSI** — health states and healthcare services.
+- **LEdSI** — education institutions, learning, assessment, and knowledge transmission.
+- **LJSi** — legal institutions, case management, and justice workflows; legal rules use LRE.
+- **LPSecI** — public safety, risk monitoring, emergency coordination, and recovery.
+- **LGOI** — goals, objectives, plans, and tasks for people and organizations.
+- **LNWI** — natural environment, hydrology, weather/climate, and natural hazards.
+- **LBEI** — buildings, built environment, engineering, and urban development.
+- **LTSI** — transportation and logistics.
+- **LEnSI** — energy production, conversion, storage, distribution, and use.
+- **LMfSI** — manufacturing and industrial production.
+- **LAgSI** — agriculture and food production.
+- **LSK / LExI** — scientific models and experimental workflows.
+
+These systems are optional and selected according to each game's needs. Their appearance in this catalog does not make them universal dependencies. LPM validates the dependency graph for the selected package configuration.
+
+See [Domain Systems](DOMAIN_SYSTEMS.md) for current responsibility boundaries.
 
 ## 6. Module system
 
@@ -113,7 +119,21 @@ The simulation supports different levels of detail:
 
 AMSA coordinates fidelity changes. Important state and causal history must remain coherent when an area moves between detailed and aggregate simulation.
 
-## 12. Presentation and diagnostics
+## 12. Presentation boundary
+
+Authoritative simulation is separate from rendering, animation, audio, and UI. These presentation systems consume simulation state and submit user intent through documented commands/events; they do not directly own authoritative world state.
+
+The planned presentation boundaries are:
+- **LRI** — rendering infrastructure.
+- **LANI** — animation infrastructure.
+- **LASI** — shared audio infrastructure.
+- **UI/input contracts** — interface composition, input abstraction, localization, and accessibility.
+
+The 2D and 3D presentation targets should be independently buildable and distributable. A 2D game must not be forced to ship a 3D renderer. Shared resource contracts and tools may be reused without bundling both runtimes.
+
+See [Presentation Architecture](PRESENTATION_ARCHITECTURE.md).
+
+## 13. Diagnostics
 
 ### World Observatory
 A bilingual status and diagnostics panel showing world ID, simulation time, region, character state, scheduler status, pending events, active modules, performance, and save status. It offers different information depths for ordinary players and developers. Visual design must be original.
