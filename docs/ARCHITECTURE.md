@@ -80,7 +80,7 @@ See [Domain Systems](DOMAIN_SYSTEMS.md) for current responsibility boundaries.
 
 Modules must support independent versioning, declared dependencies/conflicts, permissions, data migration, and safe activation/deactivation. Shared base modules may be extended by game-specific modules without forcing genre-specific behavior into the base.
 
-See [Module System](MODULE_SYSTEM.md).
+See [Module System](MODULE_SYSTEM.md) and [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
 
 ## 7. Runtime modes
 
@@ -124,14 +124,15 @@ AMSA coordinates fidelity changes. Important state and causal history must remai
 Authoritative simulation is separate from rendering, animation, audio, and UI. These presentation systems consume simulation state and submit user intent through documented commands/events; they do not directly own authoritative world state.
 
 The planned presentation boundaries are:
-- **LRI** — rendering infrastructure.
+- **LRI** — rendering infrastructure with a unified Graphics Backend Interface (GBI) for multiple replaceable graphics API backends.
 - **LANI** — animation infrastructure.
 - **LASI** — shared audio infrastructure.
+- **LARI** — asset/resource infrastructure for import, metadata, runtime variants, caching, and loading.
 - **UI/input contracts** — interface composition, input abstraction, localization, and accessibility.
 
 The 2D and 3D presentation targets should be independently buildable and distributable. A 2D game must not be forced to ship a 3D renderer. Shared resource contracts and tools may be reused without bundling both runtimes.
 
-See [Presentation Architecture](PRESENTATION_ARCHITECTURE.md).
+See [Presentation Architecture](PRESENTATION_ARCHITECTURE.md) and [Asset and Resource Pipeline](ASSET_PIPELINE.md).
 
 ## 13. Diagnostics
 
@@ -140,3 +141,30 @@ A bilingual status and diagnostics panel showing world ID, simulation time, regi
 
 ### World Command Center
 A bilingual command facility combining command line with graphical assistance, command discovery, autocomplete, and permission-aware operations. It supports querying, administration, debugging, and extension workflows.
+
+## 14. Runtime composition and module coordination
+
+LWE uses a logical dependency direction: platform adaptation → core runtime → shared simulation services → optional domain systems → game/application layer. Presentation is a separate consumer of simulation state.
+
+**LME — Lelele Module Environment** is the planned runtime registry and lifecycle coordinator. It validates manifests, versions, dependencies, conflicts, capabilities, activation order, and module health. It does not replace the simulation scheduler or execute every module's work.
+
+Modules communicate through three documented mechanisms:
+- Queries/direct service interfaces for bounded reads and non-committing requests.
+- Commands and transactions for requested state changes, validated by the owning domain.
+- Versioned events/subscriptions for notifications of validated facts and lifecycle changes.
+
+Each authoritative data domain has an owning system. Modules must not directly mutate another module's private data. The default dependency graph is acyclic. Module upgrades require compatibility checks and recoverable data migration; code rollback does not automatically reverse committed world history.
+
+Third parties may create foundational capability extensions through public extension points (for example, orbital simulation), but must declare dependencies, permissions, data ownership, and compatibility. They may not silently redefine mandatory core invariants or bypass security boundaries.
+
+See [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
+
+## 15. Internal development automation
+
+**LDAI — Lelele Development Automation Infrastructure** is an internal, local-first toolset for LWE development. It is not part of released game runtimes and is not currently planned as a separate public project.
+
+The first version prioritizes deterministic generators, manifest/dependency validation, test/build orchestration, source indexing, and safe rule-based edits. It does not require a language model. A structured code-intelligence layer and a self-trained small code model may be investigated later, only after verified project data and measurable use cases exist.
+
+Low-risk tasks may be automated. Core architecture, save-schema, permission/security, licensing, and destructive changes require explicit human approval.
+
+See [Internal Development Automation](INTERNAL_DEVELOPMENT_AUTOMATION.md).
