@@ -64,7 +64,7 @@ Exact commands, code samples, dependency versions, and platform support will be 
 
 No official platform support matrix or minimum hardware specification has been validated yet. Apple Silicon macOS with 16 GB unified memory is an initial development reference, not a promise that every future build will run within a particular memory or performance budget.
 
-The implementation language, toolchain, storage format, and browser build technology remain open decisions. See [Decisions and Open Questions](DECISIONS.md).
+Rust with Cargo is the proposed Stage A baseline, subject to the validation gate. The final dependency set, ECS implementation, long-term save representation, and browser build technology remain open. See [Technical Baseline](TECHNICAL_BASELINE.md) and [Decisions and Open Questions](DECISIONS.md).
 
 ## 6. Where to report unclear documentation
 
