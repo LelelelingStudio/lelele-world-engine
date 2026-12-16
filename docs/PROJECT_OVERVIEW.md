@@ -4,7 +4,7 @@
 
 Lelele World Engine (LWE) is a reusable, modular world-simulation core. It is intended to power multiple independent games and simulation projects without tying the core to one genre, one world, or one rendering engine.
 
-The first priority is the simulation core itself—not a particular game and not a new graphics/game engine.
+The first priority is the simulation core itself—not a particular game and not a new graphics/game engine. The first executable milestone is the local-first 2D Core MVP; its scope and acceptance criteria are defined in [MVP Product Definition](MVP_PRODUCT_DEFINITION.md).
 
 ## 2. Long-term product direction
 
@@ -31,7 +31,7 @@ The world is intended to be fictional. It may model broad social concepts and in
 
 ## 4. Scope and development approach
 
-The long-term architecture may represent a complete planet or large world. Actual development should begin with a manageable single-city scenario.
+The long-term architecture may represent a complete planet or large world. Actual development should begin with a manageable single-city/district proving ground after the minimum Core Runtime is runnable. The scenario validates reusable foundations; it must not make city-specific rules mandatory Core behavior.
 
 The initial product direction is single-player first, with LAN multiplayer supported by the architecture. Internet multiplayer and dedicated always-on worlds are later possibilities, not prerequisites for the first implementation.
 
@@ -55,4 +55,4 @@ The initial product direction is single-player first, with LAN multiplayer suppo
 
 ## 7. Current stage
 
-This repository is the design baseline. All undecided implementation choices must remain explicitly marked as open rather than silently treated as settled.
+This repository is the design baseline. All undecided implementation choices must remain explicitly marked as open rather than silently treated as settled. New readers should start with [Getting Started](GETTING_STARTED.md); technical abbreviations are collected in the [Glossary](GLOSSARY.md).
