@@ -10,7 +10,7 @@ LWE uses a three-level modular structure.
 | 2 | Domain systems | Optional reusable simulation domains |
 | 3 | Feature modules | Small independent capabilities |
 
-Each game composes its own configuration from these levels. The design target is at least several domain systems and multiple feature modules per game, but fixed minimum counts are not runtime requirements.
+Each game composes its own configuration from these levels. These three levels describe **capability composition**, not the full runtime dependency stack. The separate runtime dependency view is Platform Adaptation → Core Runtime → Shared Simulation Services → Optional Domain Systems → Game/Application; Presentation is a separate consumer. See [Architecture](ARCHITECTURE.md) for the distinction. Fixed minimum counts are not runtime requirements.
 
 ## 2. Independence and reuse
 
