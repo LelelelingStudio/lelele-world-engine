@@ -16,6 +16,13 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | SDE safety | Preserve original save; use copy/branch, validation, preview, backup, and rollback |
 | Shared systems | Dimension-independent life, society, economy, events, time, AI interfaces, and module standards should be reusable |
 | Architecture | Three levels: core runtime, optional domain systems, feature modules |
+| Runtime layering | Platform adaptation → core runtime → shared simulation services → optional domain systems → game/application; presentation remains a separate consumer |
+| Module communication | Use public queries/service interfaces, validated commands/transactions, and versioned events/subscriptions |
+| Data ownership | Each authoritative domain has an owning system; modules do not directly mutate another module's private data |
+| Module environment | LME coordinates runtime registration, dependency validation, activation, capabilities, lifecycle, and diagnostics |
+| Module dependencies | Default dependency graph is acyclic; dependencies and conflicts are declared and validated |
+| Module upgrades | Independent upgrades are allowed when API, dependency, migration, and save compatibility checks pass; recoverable migration is required |
+| Third-party core extensions | Allowed through documented extension points, with declared compatibility, dependencies, capabilities, and data ownership; mandatory core invariants cannot be silently redefined |
 | World generation | Procedural generation must be coherent and constraint-validated, not arbitrary random selection |
 | Seed management | Use a master world seed and independent versioned random streams for generation domains |
 | Reproducibility | Requires seed, generator version, core/module versions, and configuration—not seed alone |
@@ -39,6 +46,18 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | Commands | Bilingual World Command Center: command line plus graphical assistance |
 | Presentation separation | Rendering, animation, audio, and UI are separate from authoritative simulation |
 | 2D/3D presentation | Separate independently distributable presentation targets; do not force a 2D game to bundle 3D runtime |
+| Graphics abstraction | LRI uses a unified Graphics Backend Interface (GBI), allowing multiple replaceable backends and future graphics APIs |
+| Graphics backend selection | Detect capabilities, select a compatible backend, and provide fallback; actual API support matrix and implementation order remain open |
+| Asset infrastructure | LARI manages stable asset identity, import, metadata, dependencies, runtime variants, caching, and loading |
+| Asset authoring | External authoring tools are allowed; LWE does not require a proprietary editor |
+| Asset preservation | Default to preserving editable source assets separately from optimized runtime artifacts; project owners may configure source retention |
+| Asset quality | Support optional quality/LOD variants selected according to device and runtime capabilities |
+| Asset updates | Support versioned, integrity-checked, incremental updates where the distribution source allows; installed assets remain usable offline |
+| Resource distribution | LWE Hub may combine official directory, open community publishing, and external catalogs; official service is not a runtime dependency |
+| Development automation | LDAI is an internal-only, local-first LWE development toolset, not part of game runtime and not currently a separate public project |
+| LDAI first version | Deterministic generators, validators, tests, indexing, and safe rule-based edits; no language model required |
+| LDAI future intelligence | Structured code intelligence and a self-trained small code model may be explored after verified project data and measurable use cases exist |
+| LDAI permissions | Low-risk tasks may run automatically; core architecture, save-schema, security, permission, license, and destructive changes require human approval |
 | Health and education | LHeSI and LEdSI are accepted optional Level 2 domain systems |
 | Justice and public safety | LJSi and LPSecI are accepted optional Level 2 domain systems |
 | Goals and tasks | LGOI is accepted as a general goal/task system for individuals and organizations |
@@ -80,8 +99,12 @@ These names are current architecture labels and may be refined before implementa
 - LGOI — Lelele Goals & Objectives Infrastructure
 - LNWI — Lelele Natural World Infrastructure
 - LRI — Lelele Rendering Infrastructure
+- GBI — Graphics Backend Interface
 - LANI — Lelele Animation Infrastructure
 - LASI — Lelele Audio System Infrastructure
+- LARI — Lelele Asset Resource Infrastructure
+- LME — Lelele Module Environment
+- LDAI — Lelele Development Automation Infrastructure (internal toolset)
 - LWEDM — LeleleWorldEngine Distribution Management
 
 ## Important technical clarifications
@@ -98,6 +121,9 @@ These names are current architecture labels and may be refined before implementa
 - 2D compatibility cannot reproduce game mechanics that inherently require 3D simulation.
 - Rendering/animation LOD and simulation fidelity are separate controls; lowering visual detail must not silently discard authoritative simulation state.
 - LWEDM release-profile settings control one distributor's own products and services; they do not revoke rights granted by component licenses.
+- A unified graphics interface does not imply identical capabilities or performance across all graphics APIs; supported backends must be evaluated and tested per target.
+- Asset quality variants affect presentation only; unloading visual assets must not delete authoritative simulation data.
+- LDAI automation is not a substitute for tests or human review. Model-generated code is untrusted until validated.
 
 ## Open implementation decisions
 
@@ -122,12 +148,15 @@ These names are current architecture labels and may be refined before implementa
 19. AMSA aggregation/reconciliation algorithms and acceptable simulation fidelity.
 20. Permissions/capabilities for third-party modules and administration.
 21. Integration method for a future Lelele game engine.
-22. Rendering backends and 2D/3D renderer implementation.
+22. Concrete GBI support matrix, API versions, backend implementations, and fallback order.
 23. Animation data format, runtime, and synchronization contracts.
 24. Audio backend, streaming, and codec policy.
 25. UI toolkit, input abstraction, and accessibility implementation.
 26. LWEDM permission bits, account model, release manifests, and service integration.
 27. Component-by-component license compatibility and distribution compliance.
+28. LARI importer support matrix, asset package format, and content cache implementation.
+29. LDAI implementation language, command interface, safe workspace model, and task schema.
+30. If justified later, LWE-specific code-model architecture, training corpus, training hardware, and evaluation benchmarks.
 
 ## License note
 
