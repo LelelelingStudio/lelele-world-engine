@@ -65,6 +65,12 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | Distribution management | LWEDM means LeleleWorldEngine Distribution Management; it is LWE-specific, not studio-wide |
 | Languages | Simplified Chinese and English at minimum |
 
+## First MVP product definition
+
+The first executable milestone is a local-first 2D Core Runtime. Stage A validates world lifecycle, stable entity identity, component registration/storage, controlled time advancement, traceable events, reproducible test inputs within a documented scope, save/load, basic module registration/dependency validation, diagnostics, automated tests, and resource measurements. Stage B uses a small fictional 2D city/district as a vertical slice to validate characters, households, work, relationships, simple routines, and world evolution.
+
+This is a staged implementation scope, not a reduction of the long-term architecture. A 3D runtime, planet-scale simulation, every domain system, public marketplace, internet multiplayer, distributed workers/storage, mandatory AI model, and full editor are not prerequisites for the first MVP. See [MVP Product Definition](MVP_PRODUCT_DEFINITION.md) for acceptance criteria and release gates.
+
 ## Proposed system names
 
 These names are current architecture labels and may be refined before implementation:
