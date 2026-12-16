@@ -25,6 +25,7 @@
 - [Project overview](docs/PROJECT_OVERVIEW.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Module system](docs/MODULE_SYSTEM.md)
+- [Runtime and module architecture](docs/RUNTIME_AND_MODULE_ARCHITECTURE.md)
 - [Decisions and open questions](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 
@@ -37,8 +38,12 @@
 - [Intelligence and AI infrastructure](docs/INTELLIGENCE_AND_AI.md)
 - [World streaming and chunks](docs/WORLD_STREAMING.md)
 
-### Presentation
-- [2D/3D rendering, animation, audio, UI, and input architecture](docs/PRESENTATION_ARCHITECTURE.md)
+### Presentation and assets
+- [2D/3D rendering, graphics backends, animation, audio, UI, and input](docs/PRESENTATION_ARCHITECTURE.md)
+- [Asset and resource pipeline](docs/ASSET_PIPELINE.md)
+
+### Development tooling
+- [Internal development automation (LDAI)](docs/INTERNAL_DEVELOPMENT_AUTOMATION.md) — internal design document; not a separate public product or game-runtime dependency.
 
 ### Multiplayer and distribution
 - [Multiplayer and host migration](docs/MULTIPLAYER.md)
@@ -51,12 +56,15 @@
 - Short name: **LWE**
 - Description: **Lelele World Engine Core / 了了了世界模拟内核**
 - LWE-specific distribution management: **LWEDM — LeleleWorldEngine Distribution Management**
+- Runtime module environment: **LME — Lelele Module Environment**
+- Asset/resource infrastructure: **LARI — Lelele Asset Resource Infrastructure**
+- Internal development automation: **LDAI — Lelele Development Automation Infrastructure**
 
 LWE is a world-simulation core, not currently the planned standalone graphics/game engine. LWE-specific systems use the LeleleWorldEngine naming namespace where appropriate; studio-wide projects remain free to use their own naming.
 
 ## Project status
 
-No implementation language, final open-source license, save serialization format, network protocol, or final runtime technology has been selected. LWM-20 is a proposed approximately 20 MB model target, not an existing or validated model. See [Decisions and open questions](docs/DECISIONS.md).
+No implementation language, final open-source license, save serialization format, network protocol, or final runtime technology has been selected. LWM-20 is a proposed approximately 20 MB model target, not an existing or validated model. LDAI is planned as a local-first internal toolset; its first version does not require a language model. See [Decisions and open questions](docs/DECISIONS.md).
 
 ## Language
 
