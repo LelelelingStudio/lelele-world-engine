@@ -65,7 +65,7 @@ Ordinary players will primarily use games built with LWE, not the internal engin
 ## Start here
 
 - [Getting Started](docs/GETTING_STARTED.md) — honest project orientation and current limitations.
-- [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md) — first product milestone and acceptance checklist.
+- [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md) — first product milestone and acceptance checklist.\n- [Technical Baseline](docs/TECHNICAL_BASELINE.md) — proposed Rust/toolchain and runtime choices.\n- [Repository Structure](docs/REPOSITORY_STRUCTURE.md) — proposed workspace and crate boundaries.\n- [Core Data Contracts](docs/CORE_DATA_CONTRACTS.md) — Stage A world, entity, time, event, and save semantics.\n- [Stage A Implementation Plan](docs/STAGE_A_IMPLEMENTATION_PLAN.md) — phased executable tasks and exit gates.\n- [Testing and Quality](docs/TESTING_AND_QUALITY.md) — automated tests, CI, and benchmark policy.
 - [Project Overview](docs/PROJECT_OVERVIEW.md) — purpose, world philosophy, and long-term direction.
 - [Architecture](docs/ARCHITECTURE.md) — high-level architecture and ownership boundaries.
 - [Glossary](docs/GLOSSARY.md) — abbreviations and technical terms.
@@ -104,7 +104,7 @@ Ordinary players will primarily use games built with LWE, not the internal engin
 
 ## Project status and open decisions
 
-The implementation language/toolchain, final open-source license, save serialization format, network protocol, and final runtime technology have not been selected. Proposed subsystem names and architecture documents are not evidence of implemented features.
+Rust with Cargo is the proposed Stage A implementation baseline, subject to the validation gate in [Technical Baseline](docs/TECHNICAL_BASELINE.md). The final open-source license, long-term save format, network protocol, and later runtime technologies remain unresolved. Proposed subsystem names and architecture documents are not evidence of implemented features.
 
 The initial development reference includes an Apple Silicon Mac with 16 GB unified memory. This is a test reference, not a validated minimum hardware specification or performance guarantee.
 
