@@ -69,6 +69,7 @@ Ordinary players will primarily use games built with LWE, not the internal engin
 - [Project Overview](docs/PROJECT_OVERVIEW.md) — purpose, world philosophy, and long-term direction.
 - [Architecture](docs/ARCHITECTURE.md) — high-level architecture and ownership boundaries.
 - [Glossary](docs/GLOSSARY.md) — abbreviations and technical terms.
+- [User Experience and Developer Tooling](docs/UX_AND_TOOLING.md) — player, developer, and Core Inspector boundaries.
 - [Roadmap](docs/ROADMAP.md) — staged development direction.
 - [Decisions and Open Questions](docs/DECISIONS.md) — confirmed direction and unresolved choices.
 - [Contributing](CONTRIBUTING.md) — how to review and propose changes.
