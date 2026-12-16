@@ -16,14 +16,19 @@ This roadmap records staged direction, not fixed dates or delivery promises. The
 - Keep the first executable milestone limited to the Stage A 2D Core MVP acceptance checklist.
 
 ## Stage 1 — 2D development core
-- Implement the minimum world-instance lifecycle.
-- Implement entity identity and the selected component/system model.
-- Implement world clock, event infrastructure, and persistence foundation.
-- Implement module registration, dependency checks, and diagnostics.
-- Establish versioned random streams and reproducible test scenarios.
-- Build a small 2D test world that exercises world lifecycle, entities/components, time, events, deterministic test inputs, persistence, modules, and diagnostics.
-- Meet the Stage A acceptance checklist in the MVP Product Definition before describing the Core MVP as complete.
-- Build deterministic LDAI foundations as needed: module scaffolding, manifest validation, dependency checks, and test/build orchestration. Do not require a language model.
+Implementation follows the [Stage A Implementation Plan](STAGE_A_IMPLEMENTATION_PLAN.md), the proposed [Technical Baseline](TECHNICAL_BASELINE.md), and the [Core Data Contracts](CORE_DATA_CONTRACTS.md).
+
+1. Validate Rust/Cargo and dependency choices on the reference Apple Silicon Mac and CI.
+2. Establish the small Cargo workspace and macOS/Linux CI gates.
+3. Implement the world lifecycle and typed runtime errors.
+4. Implement stable entity identity, component schemas, and a sequential system/query pass.
+5. Implement integer logical time, ordered events, and versioned seeded test streams.
+6. Implement coherent snapshots, versioned save/load, and failure-safe recovery.
+7. Implement built-in module descriptors and dependency validation (no dynamic plugin loading).
+8. Add structured diagnostics and a minimal CLI demonstration.
+9. Complete integration, failure-injection, determinism, benchmark, and bounded soak tests.
+
+The first end-to-end vertical slice is create world → create/query/update entities → advance time → process event → save → close → reload → verify → continue. Meet the Stage A acceptance checklist before describing the Core MVP as complete.
 
 ## Stage 2 — 2D Earth/society simulation
 - Add basic geography and settlements.
