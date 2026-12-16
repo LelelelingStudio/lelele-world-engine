@@ -6,6 +6,8 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Preserve project goals and confirmed design principles.
 - Define boundaries between core runtime, domain systems, modules, games, presentation, distribution, and future engine integration.
 - Define logical runtime layers, module ownership, communication contracts, and LME responsibilities.
+- Define Core Engine interface, lifecycle, resource-budget, observability, and conformance-test proposals.
+- Validate the Memory, Data, Execution, and Communication Engine boundaries through design review before implementation.
 - Specify the LARI asset pipeline and the internal-only, local-first LDAI development-tool direction.
 - Keep unresolved technical decisions visible.
 - Establish documentation, testing, and contribution practices.
