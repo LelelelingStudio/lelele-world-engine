@@ -5,6 +5,8 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 ## Stage 0 — Architecture baseline
 - Preserve project goals and confirmed design principles.
 - Define boundaries between core runtime, domain systems, modules, games, presentation, distribution, and future engine integration.
+- Define logical runtime layers, module ownership, communication contracts, and LME responsibilities.
+- Specify the LARI asset pipeline and the internal-only, local-first LDAI development-tool direction.
 - Keep unresolved technical decisions visible.
 - Establish documentation, testing, and contribution practices.
 
@@ -15,6 +17,7 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Implement module registration, dependency checks, and diagnostics.
 - Establish versioned random streams and reproducible test scenarios.
 - Build a small 2D test world.
+- Build deterministic LDAI foundations as needed: module scaffolding, manifest validation, dependency checks, and test/build orchestration. Do not require a language model.
 
 ## Stage 2 — 2D Earth/society simulation
 - Add basic geography and settlements.
@@ -32,6 +35,7 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Add optional client assistance only after the authoritative baseline is reliable.
 - Publish stable 2D core interfaces and save schemas.
 - Establish the 2D renderer and presentation contracts without introducing a mandatory 3D runtime.
+- Prototype a minimal LARI importer and runtime asset manager for the formats required by the test game.
 
 ## Stage 4 — Independent 3D core
 - Develop native 3D spatial and terrain capabilities.
@@ -49,10 +53,13 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 ## Stage 6 — Presentation and ecosystem tooling
 - Mature shared UI/input, audio, asset metadata, and diagnostics contracts.
 - Add the independent animation and rendering implementations needed by each target.
+- Prototype the unified Graphics Backend Interface and implement backends based on validated platform priorities; do not assume every candidate API ships at once.
+- Mature LARI importers, quality variants, caching, and incremental asset updates.
 - Define LPM package manifests and dependency validation.
 - Define Mods-API and Mods-Dev runtime/development contracts.
 - Specify LWEDM release profiles, distributor roles, and official-service configuration.
 - Implement downstream distribution tooling only after component licensing and package boundaries are validated.
+- Consider a local code-intelligence/model experiment only if deterministic LDAI tools show a measurable gap and a verified training corpus exists.
 
 ## Stage 7 — Complete core and open-source release preparation
 - Complete API, module, save, and compatibility documentation.
@@ -73,3 +80,5 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Building a custom programming language before the core is stable.
 - Implementing all distributed-computation features before local simulation is reliable.
 - Treating a proposed model-size target as a proven capability.
+- Requiring an AI model for routine development automation or core simulation.
+- Building the full asset marketplace before the local asset pipeline is reliable.
