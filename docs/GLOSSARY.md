@@ -104,6 +104,18 @@ Use this page as the first reference when encountering LWE abbreviations. Names 
 | LOD | Level of Detail; presentation or data-detail selection, not automatically a change to simulation truth. |
 | MVP | Minimum Viable Product; the smallest coherent product milestone that proves the core user value. |
 
+## Status labels
+
+Architecture and product documents should distinguish these states:
+
+| Label | Meaning |
+|---|---|
+| Confirmed direction | A project-level direction accepted for planning; it is not necessarily implemented. |
+| Proposal | A design candidate that still needs review, prototype evidence, or explicit approval. |
+| Open decision | A choice that has not been made; alternatives and evidence may still be evaluated. |
+| Implemented | Present in the repository's implementation, covered by tests, and documented for users. |
+| Deprecated | Retained for historical context but no longer recommended for new work. |
+
 ## Naming and status rules
 
 - Prefer the full name on first use, followed by the abbreviation.
