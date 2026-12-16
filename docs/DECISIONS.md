@@ -125,6 +125,27 @@ These names are current architecture labels and may be refined before implementa
 - Asset quality variants affect presentation only; unloading visual assets must not delete authoritative simulation data.
 - LDAI automation is not a substitute for tests or human review. Model-generated code is untrusted until validated.
 
+## Proposed Core Runtime engine design
+
+The following design proposals are documented in [Core Runtime Engine Contracts and Infrastructure](CORE_RUNTIME_ENGINES.md). They are not implementation guarantees:
+
+- **EIS — Engine Interface Standard:** shared descriptors, lifecycle semantics, dependency/resource contracts, observability, security, versioning, and conformance tests.
+- **Memory Engine:** memory budgets, allocator interface, bounded pools/caches, pressure monitoring, object lifetime coordination, diagnostics, and safe recovery.
+- **Data Engine:** entity/component infrastructure, query planning, multiple index strategies, change tracking, coherent snapshots, migration, validation, and integrity checks.
+- **Execution Engine:** bounded worker pools, task graphs, priorities, concurrency controls, deterministic execution profiles, backpressure, cancellation, and checkpoints.
+- **Communication Engine:** Query/Command/Event contracts, message routing, subscriptions, transaction coordination, idempotency, delivery, ordering, backpressure, and tracing.
+- **LPO — Lelele Performance Optimization:** cross-engine constrained multi-objective resource optimization. First version is rules/statistics-based and does not require an AI model.
+
+### Cross-engine design principles
+
+- Resource optimization seeks a measured balance among throughput, responsiveness, stability, simulation quality, and resource consumption; it does not maximize one metric blindly.
+- Data integrity, permissions, user requirements, and minimum simulation correctness are hard constraints.
+- Budgets are bounded targets/limits, not eager reservations.
+- Caches and indexes are rebuildable/evictable derived structures; authoritative world data is not disposable cache.
+- Long-running work should expose honest progress, cancellation, and safe checkpoints where applicable.
+- Queues, retries, concurrency, pools, and extension workloads must be bounded.
+- Example diagrams, percentages, budgets, and subsystem counts in design discussions are illustrative until validated by prototypes and benchmarks.
+
 ## Open implementation decisions
 
 1. Implementation language and toolchain.
