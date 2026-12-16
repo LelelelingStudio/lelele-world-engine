@@ -159,7 +159,7 @@ The following design proposals are documented in [Core Runtime Engine Contracts 
 3. Exact time/calendar model, tick semantics, and deterministic replay requirements.
 4. ECS storage layout and query implementation.
 5. Module manifest, package format, dependency resolver, and sandbox.
-6. Save serialization, schema migration, and backup implementation.
+6. Final save payload representation, schema migration policy, and platform-specific atomic replacement details after the first JSON prototype.
 7. Browser build strategy and WebAssembly scope.
 8. Native packaging and cross-platform distribution.
 9. Chunk dimensions, coordinate conventions, serialization, compression, and LOD algorithms.
