@@ -34,7 +34,26 @@ Responsibilities:
 
 Rendering must not directly author authoritative simulation state. Interactions that change the world must be sent through simulation commands or validated events.
 
-## 4. Animation — LANI
+## 4. Graphics backend interface
+
+LWE will define a **unified Graphics Backend Interface (GBI)** between renderer implementations and concrete graphics APIs.
+
+The interface should:
+- Keep renderer/game-facing drawing contracts independent of a specific graphics API.
+- Allow multiple backend implementations for a renderer target.
+- Detect supported device, operating-system, driver, and API capabilities.
+- Select a compatible backend using explicit preference and capability rules.
+- Support a safe fallback path when the preferred backend is unavailable.
+- Allow third-party backend implementations through documented extension contracts.
+- Keep graphics backend selection out of authoritative simulation and save semantics.
+
+The 2D and 3D targets may support different backend sets. A game does not need to bundle every backend, and changing the backend must not change world simulation rules, entity identity, or save data.
+
+Potential APIs for evaluation include Vulkan, Direct3D, Metal, OpenGL, WebGPU, and WebGL. This is a candidate list, not a commitment to implement all of them. The actual support matrix, minimum versions, driver requirements, renderer compatibility, and fallback order must be established through platform prototypes and maintenance-cost evaluation.
+
+The GBI is an abstraction boundary, not a promise that every API has identical capabilities or performance. Backend capability differences must be surfaced explicitly so renderers can use supported features or a defined fallback.
+
+## 5. Animation — LANI
 
 **LANI — Lelele Animation Infrastructure** is the proposed animation boundary. The short name is selected to avoid confusion with **LIAI** (intelligence infrastructure).
 
@@ -48,7 +67,7 @@ Responsibilities:
 
 Animation is presentation by default. If an animation represents a meaningful world action, its authoritative start/result must be driven by simulation state or validated events, not by a visual clip alone.
 
-## 5. Audio — LASI
+## 6. Audio — LASI
 
 **LASI — Lelele Audio System Infrastructure** is the proposed shared audio boundary.
 
@@ -62,7 +81,7 @@ Responsibilities:
 
 The audio API should be reusable by both 2D and 3D games. Spatialization quality may differ by runtime and device.
 
-## 6. User interface and input
+## 7. User interface and input
 
 A shared UI/input contract should provide:
 - Input actions and device abstraction.
@@ -76,29 +95,27 @@ The UI layer sends commands to game and simulation APIs. It does not bypass perm
 
 The exact UI toolkit and whether native/browser UI implementations share a rendering backend remain open implementation decisions.
 
-## 7. Resource and asset contracts
+## 8. Resource and asset contracts
 
-Presentation systems should use versioned asset metadata and stable resource identifiers. Game packages should declare:
-- Asset IDs and resource types.
-- Format and import settings.
-- Runtime compatibility.
-- Optional quality variants and LOD groups.
-- Dependencies and license/attribution metadata.
-- Localization and accessibility metadata where relevant.
+**LARI — Lelele Asset Resource Infrastructure** is the planned shared asset-management boundary. It owns stable asset identities, metadata, import provenance, dependency references, runtime variants, validation, caching, and loading contracts.
+
+Developers may author resources in external tools. LWE provides import and validation workflows rather than requiring a specific editor. The default project policy is to preserve editable source assets separately from optimized runtime artifacts, while allowing project-level source-retention choices.
+
+The detailed import, asset-package, incremental-update, and open resource-distribution design is maintained in [Asset and Resource Pipeline](ASSET_PIPELINE.md).
 
 A game package should be able to omit unused dimension-specific asset types and runtimes.
 
-## 8. Performance and fallback
+## 9. Performance and fallback
 
 Presentation quality may adapt to device capability, memory, frame budget, and network conditions. Such adaptation may reduce visual/audio detail but must not silently reduce authoritative simulation correctness.
 
 Rendering and animation LOD are separate from simulation fidelity (AMSA). A distant character may use a simpler visual representation while still retaining required social, economic, ownership, and event state.
 
-## 9. Open implementation decisions
+## 10. Open implementation decisions
 
-- Rendering backend and graphics API selection.
+- Concrete GBI support matrix, API versions, and backend fallback order.
 - 2D and 3D renderer implementation technologies.
-- Shared asset pipeline and import tooling.
+- Importer format matrix and shared asset tooling.
 - Animation data format and runtime.
 - Audio backend and codec policy.
 - UI toolkit and accessibility implementation.
