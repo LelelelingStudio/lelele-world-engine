@@ -152,9 +152,17 @@ The following design proposals are documented in [Core Runtime Engine Contracts 
 - Queues, retries, concurrency, pools, and extension workloads must be bounded.
 - Example diagrams, percentages, budgets, and subsystem counts in design discussions are illustrative until validated by prototypes and benchmarks.
 
+## Stage A technical baseline (proposed)
+
+The Stage A starting baseline is Rust on the stable toolchain with Cargo Workspace, a native local single-process runtime, headless operation, integer logical ticks, world-scoped monotonic 64-bit entity IDs, ordered versioned events, explicit seeded/versioned random streams, built-in module descriptors, and a versioned inspectable JSON save envelope for the first prototype. This baseline is recorded in [Technical Baseline](TECHNICAL_BASELINE.md) and remains subject to its validation gate.
+
+The initial workspace should contain only a small number of crates: `lwe-core`, `lwe-storage`, `lwe-testkit`, and `lwe-cli`. Engine responsibilities remain logical modules until real implementation boundaries justify crate separation. See [Repository Structure](REPOSITORY_STRUCTURE.md).
+
+Stage A uses a sequential deterministic simulation path; multi-thread deterministic execution, dynamic plugins, WASM sandboxing, networking, and browser builds are deferred. The exact ECS implementation remains open pending a representative benchmark. See [Core Data Contracts](CORE_DATA_CONTRACTS.md), [Stage A Implementation Plan](STAGE_A_IMPLEMENTATION_PLAN.md), and [Testing and Quality](TESTING_AND_QUALITY.md).
+
 ## Open implementation decisions
 
-1. Implementation language and toolchain.
+1. Final Rust toolchain/MSRV and dependency set after the validation spike.
 2. Final open-source license for new LWE code.
 3. Exact time/calendar model, tick semantics, and deterministic replay requirements.
 4. ECS storage layout and query implementation.
