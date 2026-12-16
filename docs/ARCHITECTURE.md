@@ -38,7 +38,15 @@ The core runtime is expected to provide:
 - Interfaces for local, browser, and future networked execution.
 - Seeded random-stream services for reproducible generation and simulation tasks.
 
-## 4. Simulation infrastructure
+## 4. Core runtime engine infrastructure
+
+The Core Runtime is being decomposed into logical engines with shared contracts. The current design baseline covers the Engine Interface Standard (EIS), Memory Engine, Data Engine, Execution Engine, Communication Engine, and LPO (Lelele Performance Optimization). These are logical components, not a requirement for separate processes or crates. The first implementation is intended to remain local and in-process.
+
+The design emphasizes single ownership of authoritative data, bounded resource use, observable work, recoverable changes, and constrained multi-objective optimization. Search, bulk updates, task execution, and communication should expose meaningful progress and diagnostics where measurable; they must not fabricate precision.
+
+See [Core Runtime Engine Contracts and Infrastructure](CORE_RUNTIME_ENGINES.md) for the detailed proposal. Storage Engine design remains pending.
+
+## 5. Simulation infrastructure
 
 The current design includes the following foundational systems:
 
@@ -55,7 +63,7 @@ The current design includes the following foundational systems:
 
 These are design-level boundaries. Detailed specifications and implementation sequencing are maintained in their dedicated documents.
 
-## 5. Domain systems
+## 6. Domain systems
 
 The planned optional domain-system catalog includes:
 
@@ -76,13 +84,13 @@ These systems are optional and selected according to each game's needs. Their ap
 
 See [Domain Systems](DOMAIN_SYSTEMS.md) for current responsibility boundaries.
 
-## 6. Module system
+## 7. Module system
 
 Modules must support independent versioning, declared dependencies/conflicts, permissions, data migration, and safe activation/deactivation. Shared base modules may be extended by game-specific modules without forcing genre-specific behavior into the base.
 
 See [Module System](MODULE_SYSTEM.md) and [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
 
-## 7. Runtime modes
+## 8. Runtime modes
 
 The same simulation logic should be reusable through multiple hosting modes:
 - **Library mode**: simulation core runs inside the game process.
@@ -91,26 +99,26 @@ The same simulation logic should be reusable through multiple hosting modes:
 
 The chosen direction is to design interfaces for both Library and Standalone modes, implement Library mode first, then add Standalone mode. Browser support is a planned delivery path; exact build technology remains open.
 
-## 8. Game and world instances
+## 9. Game and world instances
 
 - A game package may create multiple independent world instances.
 - Each world has a unique world ID, its own time and simulation state, and its own save data.
 - Multiple games may reuse the same core and shared modules, but runtime world state remains isolated.
 - A save records core family/dimension, core and module versions, schema versions, and conversion history where applicable.
 
-## 9. Dimension compatibility and save conversion
+## 10. Dimension compatibility and save conversion
 
 A 2D runtime may read supported 3D game data through a declared downgrade/compatibility profile. It must not silently delete source data; use a derived runtime view/copy and preserve unsupported data where feasible. Games that require essential 3D mechanics may be declared incompatible with 2D runtime.
 
 A 3D runtime may host 2D games. **Save Dimension Expansion (SDE)** is the proposed conversion process for expanding a 2D save into a 3D-capable save. It maps coordinates and adds spatial data using game-defined rules while preserving stable entity IDs and dimension-independent state. SDE must work on a copy/new branch, provide validation, retain the original save, and support rollback.
 
-## 10. World generation and intelligence
+## 11. World generation and intelligence
 
 World generation uses a master seed with independent, versioned random streams for geography, climate, ecology, culture, names, population, history, and other domains. Reproducibility requires matching seed derivation, generator/core/module versions, and configuration; a seed alone is not a complete save.
 
 LIAI provides shared intelligence interfaces. LNAI runs many agents through a shared runtime. The proposed LWM-20 compact model has an approximate 20 MB target and is optional; the core must work without it. Model outputs are action proposals, not direct authoritative state changes.
 
-## 11. Simulation scale
+## 12. Simulation scale
 
 The simulation supports different levels of detail:
 - Player-nearby or critical area: detailed simulation.
@@ -119,7 +127,7 @@ The simulation supports different levels of detail:
 
 AMSA coordinates fidelity changes. Important state and causal history must remain coherent when an area moves between detailed and aggregate simulation.
 
-## 12. Presentation boundary
+## 13. Presentation boundary
 
 Authoritative simulation is separate from rendering, animation, audio, and UI. These presentation systems consume simulation state and submit user intent through documented commands/events; they do not directly own authoritative world state.
 
@@ -134,7 +142,7 @@ The 2D and 3D presentation targets should be independently buildable and distrib
 
 See [Presentation Architecture](PRESENTATION_ARCHITECTURE.md) and [Asset and Resource Pipeline](ASSET_PIPELINE.md).
 
-## 13. Diagnostics
+## 14. Diagnostics
 
 ### World Observatory
 A bilingual status and diagnostics panel showing world ID, simulation time, region, character state, scheduler status, pending events, active modules, performance, and save status. It offers different information depths for ordinary players and developers. Visual design must be original.
@@ -142,7 +150,7 @@ A bilingual status and diagnostics panel showing world ID, simulation time, regi
 ### World Command Center
 A bilingual command facility combining command line with graphical assistance, command discovery, autocomplete, and permission-aware operations. It supports querying, administration, debugging, and extension workflows.
 
-## 14. Runtime composition and module coordination
+## 15. Runtime composition and module coordination
 
 LWE uses a logical dependency direction: platform adaptation → core runtime → shared simulation services → optional domain systems → game/application layer. Presentation is a separate consumer of simulation state.
 
@@ -159,7 +167,7 @@ Third parties may create foundational capability extensions through public exten
 
 See [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
 
-## 15. Internal development automation
+## 16. Internal development automation
 
 **LDAI — Lelele Development Automation Infrastructure** is an internal, local-first toolset for LWE development. It is not part of released game runtimes and is not currently planned as a separate public project.
 
