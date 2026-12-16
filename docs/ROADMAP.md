@@ -11,6 +11,7 @@ This roadmap records staged direction, not fixed dates or delivery promises. The
 - Specify the LARI asset pipeline and the internal-only, local-first LDAI development-tool direction.
 - Keep unresolved technical decisions visible.
 - Establish documentation, testing, and contribution practices.
+- Define player, developer, and maintainer-facing interface boundaries; keep the Core Runtime usable headlessly.
 - Publish the glossary, design-stage Getting Started guide, contribution guidance, provisional governance, and security-reporting policy.
 - Keep the first executable milestone limited to the Stage A 2D Core MVP acceptance checklist.
 
@@ -32,6 +33,7 @@ This roadmap records staged direction, not fixed dates or delivery promises. The
 - Validate coherent causality using a deliberately small fictional city/district as a separate Stage B vertical slice.
 - Keep the city scenario as a test application; do not move city-specific rules into mandatory Core Runtime services.
 - Add save/load, migration tests, and observability.
+- Provide a minimal developer inspection path; do not require a full editor or launcher for the MVP.
 - Prototype selected domain systems only as required by the test simulation.
 
 ## Stage 3 — 2D core maturity
