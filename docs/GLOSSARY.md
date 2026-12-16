@@ -48,7 +48,7 @@ Use this page as the first reference when encountering LWE abbreviations. Names 
 | Communication Engine | Routes queries, commands, and events; coordinates message delivery, subscriptions, and bounded transactions. |
 | Storage Engine | Planned owner of persistent save/load formats, journaling, incremental saves, integrity, backup, and recovery. Its detailed design is pending. |
 | Diagnostic Engine | Planned shared logging, metrics, profiling, tracing, and diagnostic export services. |
-| Platform Engine / LPAI | Platform adaptation interfaces for operating-system and hardware capabilities; exact naming and boundary remain subject to design review. |
+| LPAI | Lelele Platform Abstraction Interface; planned boundary for operating-system and hardware-specific services. |
 | LPO | Cross-engine optimization coordinator; it does not own another engine's private data or override correctness constraints. |
 
 ## Modules, assets, and distribution
