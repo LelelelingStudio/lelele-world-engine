@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap records staged direction, not fixed dates or delivery promises.
+This roadmap records staged direction, not fixed dates or delivery promises. The first product milestone and its acceptance checklist are defined in [MVP Product Definition](MVP_PRODUCT_DEFINITION.md). All stages below describe planned work unless explicitly marked implemented.
 
 ## Stage 0 — Architecture baseline
 - Preserve project goals and confirmed design principles.
@@ -11,6 +11,8 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Specify the LARI asset pipeline and the internal-only, local-first LDAI development-tool direction.
 - Keep unresolved technical decisions visible.
 - Establish documentation, testing, and contribution practices.
+- Publish the glossary, design-stage Getting Started guide, contribution guidance, provisional governance, and security-reporting policy.
+- Keep the first executable milestone limited to the Stage A 2D Core MVP acceptance checklist.
 
 ## Stage 1 — 2D development core
 - Implement the minimum world-instance lifecycle.
@@ -18,7 +20,8 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Implement world clock, event infrastructure, and persistence foundation.
 - Implement module registration, dependency checks, and diagnostics.
 - Establish versioned random streams and reproducible test scenarios.
-- Build a small 2D test world.
+- Build a small 2D test world that exercises world lifecycle, entities/components, time, events, deterministic test inputs, persistence, modules, and diagnostics.
+- Meet the Stage A acceptance checklist in the MVP Product Definition before describing the Core MVP as complete.
 - Build deterministic LDAI foundations as needed: module scaffolding, manifest validation, dependency checks, and test/build orchestration. Do not require a language model.
 
 ## Stage 2 — 2D Earth/society simulation
@@ -26,7 +29,8 @@ This roadmap records staged direction, not fixed dates or delivery promises.
 - Add life simulation and a small number of NPC agents.
 - Add households, relationships, organizations, and basic economy.
 - Add procedural world generation and name generation.
-- Validate coherent causality using a deliberately small city/region.
+- Validate coherent causality using a deliberately small fictional city/district as a separate Stage B vertical slice.
+- Keep the city scenario as a test application; do not move city-specific rules into mandatory Core Runtime services.
 - Add save/load, migration tests, and observability.
 - Prototype selected domain systems only as required by the test simulation.
 
