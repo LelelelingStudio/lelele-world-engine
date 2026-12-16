@@ -26,6 +26,7 @@
 - [Architecture](docs/ARCHITECTURE.md)
 - [Module system](docs/MODULE_SYSTEM.md)
 - [Runtime and module architecture](docs/RUNTIME_AND_MODULE_ARCHITECTURE.md)
+- [Core runtime engine contracts and infrastructure](docs/CORE_RUNTIME_ENGINES.md) — EIS, Memory, Data, Execution, Communication, and LPO design proposals
 - [Decisions and open questions](docs/DECISIONS.md)
 - [Roadmap](docs/ROADMAP.md)
 
