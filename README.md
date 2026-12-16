@@ -1,72 +1,110 @@
 # Lelele World Engine
 
-**Lelele World Engine (LWE)** is a planned, modular world-simulation core for building multiple independent games and simulation projects.
+**Lelele World Engine (LWE)** is a planned, reusable world-simulation core for developers who want to build different games and simulations on shared foundations for worlds, entities, time, events, data, and persistence.
 
-> Current status: architecture and product design stage. This repository records design direction and open decisions; it does not imply that the engine or proposed AI model is already implemented.
+> **Project status: design stage.** This repository currently contains product and architecture specifications. There is no runnable engine release, SDK, installer, supported build command, or stable public API yet.
 
-## Core principles
+## What problem is LWE trying to solve?
 
-- Build a reusable simulation core before building specific games or a separate game engine.
-- Start development with a 2D core and a 2D Earth simulation, then develop an independent 3D core.
-- Keep the 2D and 3D core targets independently buildable and distributable; share common standards and libraries without forcing one runtime package.
-- Support safe compatibility conversion between dimensions, including 2D-to-3D Save Dimension Expansion (SDE).
-- Separate simulation from rendering and presentation.
-- Keep the core, optional domain systems, feature modules, and game-specific content separate.
-- Give every game/world instance independent identity, time, state, and saves.
-- Support local execution first; do not require a permanent owner-operated server.
-- Use host-authoritative multiplayer first. Optional client computation requires explicit consent and validation.
-- Make world generation procedural, coherent, versioned, and reproducible through a hierarchical seed system.
-- Share AI infrastructure across games; compact model inference is optional and never required for core simulation.
-- Allow downstream product teams to manage their own packaging, branding, official mod services, and release channels within applicable component licenses.
+Different simulation games often need to rebuild similar foundations: world state, entity identity, time, events, relationships, persistence, resource management, and extension boundaries.
 
-## Documentation
+LWE aims to provide those capabilities as a reusable core, while keeping genre-specific rules and content outside the mandatory runtime. A game should select the domain systems and modules it needs rather than inherit every planned feature.
 
-### Project foundation
-- [Project overview](docs/PROJECT_OVERVIEW.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Module system](docs/MODULE_SYSTEM.md)
-- [Runtime and module architecture](docs/RUNTIME_AND_MODULE_ARCHITECTURE.md)
-- [Core runtime engine contracts and infrastructure](docs/CORE_RUNTIME_ENGINES.md) — EIS, Memory, Data, Execution, Communication, and LPO design proposals
-- [Decisions and open questions](docs/DECISIONS.md)
-- [Roadmap](docs/ROADMAP.md)
+## The first product milestone
+
+The first executable target is a **local-first 2D Core Runtime**. Its initial proving ground is a small fictional city or district—not a planet-scale simulation.
+
+The first Core MVP is intended to validate:
+- World-instance lifecycle and independent world state.
+- Stable entity identity and a documented component model.
+- Controlled simulation time and traceable events.
+- Reproducible test scenarios within a defined determinism scope.
+- Reliable save/load and basic recovery behavior.
+- Basic module registration, dependency validation, and diagnostics.
+- Automated tests and measurable resource usage.
+
+After the core milestone is stable, a small-city simulation vertical slice can validate characters, households, work, relationships, simple routines, and world evolution.
+
+See [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md) for scope, non-goals, and acceptance criteria.
+
+## What LWE is—and is not
+
+**LWE is:**
+- A reusable world-simulation core, not tied to one genre.
+- Modular: optional domain systems and feature modules can be composed for each game.
+- Local-first: basic local execution must not require a permanent hosted server.
+- Designed to separate authoritative simulation from rendering and presentation.
+- Planned to support independent 2D and 3D core/runtime targets over time.
+
+**LWE is not currently:**
+- A ready-to-play game.
+- A general-purpose graphics engine.
+- A finished game-development SDK or mod marketplace.
+- A distributed simulation service that requires cloud infrastructure.
+- A project with a validated 20 MB AI model; LWM-20 is only a proposed optional target.
+
+## Architecture at a glance
+
+There are two complementary architecture views:
+
+1. **Composition levels:** Core Runtime → optional Domain Systems → Feature Modules. These describe what a game assembles.
+2. **Runtime dependency layers:** Platform Adaptation → Core Runtime → Shared Simulation Services → Optional Domain Systems → Game/Application. These describe dependency direction.
+
+Presentation (rendering, animation, audio, UI, and input) is a separate consumer of simulation state, not another authoritative simulation layer.
+
+The 2D and 3D targets may share contracts and libraries, but a 2D product must not be forced to ship the 3D runtime.
+
+## Who should read this repository?
+
+- **Engine developers:** review the Core Runtime contracts, MVP acceptance criteria, and technical decisions.
+- **Game/simulation developers:** evaluate the module model and domain-system boundaries.
+- **Potential contributors:** start with the contribution guide; documentation and design review are the most useful contributions at this stage.
+
+Ordinary players will primarily use games built with LWE, not the internal engine tools.
+
+## Start here
+
+- [Getting Started](docs/GETTING_STARTED.md) — honest project orientation and current limitations.
+- [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md) — first product milestone and acceptance checklist.
+- [Project Overview](docs/PROJECT_OVERVIEW.md) — purpose, world philosophy, and long-term direction.
+- [Architecture](docs/ARCHITECTURE.md) — high-level architecture and ownership boundaries.
+- [Glossary](docs/GLOSSARY.md) — abbreviations and technical terms.
+- [Roadmap](docs/ROADMAP.md) — staged development direction.
+- [Decisions and Open Questions](docs/DECISIONS.md) — confirmed direction and unresolved choices.
+- [Contributing](CONTRIBUTING.md) — how to review and propose changes.
+- [Governance](GOVERNANCE.md) — provisional decision process.
+- [Security Policy](SECURITY.md) — responsible vulnerability reporting.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — community expectations.
+- [Support](SUPPORT.md) — where to find project information.
+
+## Technical documentation
+
+### Core runtime and modules
+- [Core Runtime Engine Contracts](docs/CORE_RUNTIME_ENGINES.md) — EIS, Memory, Data, Execution, Communication, and LPO design proposals.
+- [Runtime and Module Architecture](docs/RUNTIME_AND_MODULE_ARCHITECTURE.md)
+- [Module System](docs/MODULE_SYSTEM.md)
 
 ### Simulation and world systems
-- [Core simulation infrastructure](docs/SIMULATION_INFRASTRUCTURE.md)
-- [Society, economy, politics, and organizations](docs/SOCIETY_SIMULATION.md)
-- [Domain systems: health, education, justice, public safety, goals, and tasks](docs/DOMAIN_SYSTEMS.md)
-- [Procedural world generation and seeds](docs/WORLD_GENERATION.md)
-- [2D/3D core family and save conversion](docs/CORE_FAMILY_2D_3D.md)
-- [Intelligence and AI infrastructure](docs/INTELLIGENCE_AND_AI.md)
-- [World streaming and chunks](docs/WORLD_STREAMING.md)
+- [Core Simulation Infrastructure](docs/SIMULATION_INFRASTRUCTURE.md)
+- [Society, Economy, Politics, and Organizations](docs/SOCIETY_SIMULATION.md)
+- [Domain Systems](docs/DOMAIN_SYSTEMS.md)
+- [Procedural World Generation and Seeds](docs/WORLD_GENERATION.md)
+- [2D/3D Core Family and Save Conversion](docs/CORE_FAMILY_2D_3D.md)
+- [Intelligence and AI Infrastructure](docs/INTELLIGENCE_AND_AI.md)
+- [World Streaming and Chunks](docs/WORLD_STREAMING.md)
 
-### Presentation and assets
-- [2D/3D rendering, graphics backends, animation, audio, UI, and input](docs/PRESENTATION_ARCHITECTURE.md)
-- [Asset and resource pipeline](docs/ASSET_PIPELINE.md)
+### Presentation, assets, and operations
+- [Presentation Architecture](docs/PRESENTATION_ARCHITECTURE.md)
+- [Asset and Resource Pipeline](docs/ASSET_PIPELINE.md)
+- [Multiplayer and Host Migration](docs/MULTIPLAYER.md)
+- [Distributed Computation and Client Caching](docs/DISTRIBUTED_COMPUTING.md)
+- [Distribution Management](docs/DISTRIBUTION_MANAGEMENT.md)
+- [Internal Development Automation (LDAI)](docs/INTERNAL_DEVELOPMENT_AUTOMATION.md) — internal, local-first tooling; not a game-runtime dependency.
 
-### Development tooling
-- [Internal development automation (LDAI)](docs/INTERNAL_DEVELOPMENT_AUTOMATION.md) — internal design document; not a separate public product or game-runtime dependency.
+## Project status and open decisions
 
-### Multiplayer and distribution
-- [Multiplayer and host migration](docs/MULTIPLAYER.md)
-- [Distributed computation and client caching](docs/DISTRIBUTED_COMPUTING.md)
-- [Distribution management and downstream distributor permissions](docs/DISTRIBUTION_MANAGEMENT.md)
+The implementation language/toolchain, final open-source license, save serialization format, network protocol, and final runtime technology have not been selected. Proposed subsystem names and architecture documents are not evidence of implemented features.
 
-## Naming
+The initial development reference includes an Apple Silicon Mac with 16 GB unified memory. This is a test reference, not a validated minimum hardware specification or performance guarantee.
 
-- Project: **Lelele World Engine**
-- Short name: **LWE**
-- Description: **Lelele World Engine Core / 了了了世界模拟内核**
-- LWE-specific distribution management: **LWEDM — LeleleWorldEngine Distribution Management**
-- Runtime module environment: **LME — Lelele Module Environment**
-- Asset/resource infrastructure: **LARI — Lelele Asset Resource Infrastructure**
-- Internal development automation: **LDAI — Lelele Development Automation Infrastructure**
-
-LWE is a world-simulation core, not currently the planned standalone graphics/game engine. LWE-specific systems use the LeleleWorldEngine naming namespace where appropriate; studio-wide projects remain free to use their own naming.
-
-## Project status
-
-No implementation language, final open-source license, save serialization format, network protocol, or final runtime technology has been selected. LWM-20 is a proposed approximately 20 MB model target, not an existing or validated model. LDAI is planned as a local-first internal toolset; its first version does not require a language model. See [Decisions and open questions](docs/DECISIONS.md).
-
-## Language
-
-Documentation aims to support Simplified Chinese and English. English is used for canonical filenames and identifiers; Chinese explanations may be added alongside them.
+The project intends to support Simplified Chinese and English. English is used for canonical filenames and identifiers; Chinese explanations may be added alongside them.
