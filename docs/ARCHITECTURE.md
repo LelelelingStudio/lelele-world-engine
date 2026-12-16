@@ -10,6 +10,10 @@ LWE is organized into three levels:
 
 A game assembles the systems and modules it needs and supplies its own rules, content, and initial world data.
 
+This is the **composition view**: it describes which capability groups a game selects. It is not the same as the runtime dependency view described in Section 15. The five runtime layers explain dependency direction; the three composition levels explain how a game is assembled. Presentation remains a separate consumer in both views.
+
+The first implementation milestone is defined in [MVP Product Definition](MVP_PRODUCT_DEFINITION.md). The current first proving ground is a small fictional 2D city or district, used only after the minimum Core Runtime is runnable.
+
 ## 2. Core family: 2D first, independent 3D later
 
 The development sequence starts with a 2D implementation and a 2D Earth/society simulation. This is a development strategy, not a permanent limit on LWE.
@@ -165,7 +169,7 @@ Each authoritative data domain has an owning system. Modules must not directly m
 
 Third parties may create foundational capability extensions through public extension points (for example, orbital simulation), but must declare dependencies, permissions, data ownership, and compatibility. They may not silently redefine mandatory core invariants or bypass security boundaries.
 
-See [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
+See [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md) and the [Glossary](GLOSSARY.md) for terminology.
 
 ## 16. Internal development automation
 
