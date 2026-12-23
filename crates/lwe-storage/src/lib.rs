@@ -1,0 +1,79 @@
+//! Local save/load envelope for Lelele World Engine.
+//! Copyright (c) 2026 Leleleling Studio. Licensed under Apache-2.0.
+
+use lwe_core::{World, WorldError, WorldSnapshot};
+use serde::{Deserialize, Serialize};
+use std::{fs, io::Write, path::Path};
+
+const FORMAT_VERSION: u32 = 1;
+
+#[derive(Serialize, Deserialize)]
+struct SaveEnvelope {
+    format_version: u32,
+    world: WorldSnapshot,
+}
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(std::io::Error),
+    Json(serde_json::Error),
+    UnsupportedVersion(u32),
+    World(WorldError),
+}
+impl std::fmt::Display for StorageError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Io(e) => write!(f, "save I/O error: {e}"),
+            Self::Json(e) => write!(f, "save format error: {e}"),
+            Self::UnsupportedVersion(v) => write!(f, "unsupported save format version: {v}"),
+            Self::World(e) => write!(f, "invalid world snapshot: {e}"),
+        }
+    }
+}
+impl std::error::Error for StorageError {}
+impl From<std::io::Error> for StorageError { fn from(e: std::io::Error) -> Self { Self::Io(e) } }
+impl From<serde_json::Error> for StorageError { fn from(e: serde_json::Error) -> Self { Self::Json(e) } }
+impl From<WorldError> for StorageError { fn from(e: WorldError) -> Self { Self::World(e) } }
+
+pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageError> {
+    let path = path.as_ref();
+    let envelope = SaveEnvelope { format_version: FORMAT_VERSION, world: world.snapshot() };
+    let bytes = serde_json::to_vec_pretty(&envelope)?;
+    let temp = path.with_extension("lwe-save.tmp");
+    {
+        let mut file = fs::File::create(&temp)?;
+        file.write_all(&bytes)?;
+        file.sync_all()?;
+    }
+    // Validate the complete temporary file before replacing the previous save.
+    let check: SaveEnvelope = serde_json::from_slice(&fs::read(&temp)?)?;
+    if check.format_version != FORMAT_VERSION { return Err(StorageError::UnsupportedVersion(check.format_version)); }
+    World::from_snapshot(check.world)?;
+    fs::rename(&temp, path)?;
+    Ok(())
+}
+
+pub fn load_world(path: impl AsRef<Path>) -> Result<World, StorageError> {
+    let envelope: SaveEnvelope = serde_json::from_slice(&fs::read(path)?)?;
+    if envelope.format_version != FORMAT_VERSION { return Err(StorageError::UnsupportedVersion(envelope.format_version)); }
+    Ok(World::from_snapshot(envelope.world)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn round_trip_world() {
+        let path = std::env::temp_dir().join(format!("lwe-test-{}.save", std::process::id()));
+        let mut world = World::new(123);
+        world.start().unwrap();
+        world.create_entity().unwrap();
+        world.advance(4).unwrap();
+        save_world(&world, &path).unwrap();
+        let loaded = load_world(&path).unwrap();
+        assert_eq!(loaded.seed(), 123);
+        assert_eq!(loaded.tick(), 4);
+        assert_eq!(loaded.entity_count(), 1);
+        let _ = fs::remove_file(path);
+    }
+}
