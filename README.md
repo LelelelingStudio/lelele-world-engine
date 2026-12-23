@@ -102,6 +102,20 @@ Ordinary players will primarily use games built with LWE, not the internal engin
 - [Distribution Management](docs/DISTRIBUTION_MANAGEMENT.md)
 - [Internal Development Automation (LDAI)](docs/INTERNAL_DEVELOPMENT_AUTOMATION.md) — internal, local-first tooling; not a game-runtime dependency.
 
+## License
+
+The current repository is licensed under the **Apache License, Version 2.0**.
+It permits commercial use, modification, and distribution, including distribution
+of closed-source applications that use or derive from the project, subject to the
+license terms. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The current Apache-2.0 license does **not** require games or applications built
+with LWE to display an LWE splash screen or startup animation. The project may
+evaluate a different license for future versions, but any change must respect
+rights already granted for existing Apache-2.0 releases and the rights of
+third-party contributors. The LWE name and logo are not granted for general
+branding or endorsement merely by the software license.
+
 ## Project status and open decisions
 
 Rust with Cargo is the proposed Stage A implementation baseline, subject to the validation gate in [Technical Baseline](docs/TECHNICAL_BASELINE.md). The final open-source license, long-term save format, network protocol, and later runtime technologies remain unresolved. Proposed subsystem names and architecture documents are not evidence of implemented features.
