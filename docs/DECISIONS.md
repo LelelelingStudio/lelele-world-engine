@@ -63,7 +63,7 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | Goals and tasks | LGOI is accepted as a general goal/task system for individuals and organizations |
 | Distributor autonomy | Downstream product teams may control their own packaging, official catalogs, mod services, branding, and release channels within component license terms |
 | Distribution management | LWEDM means LeleleWorldEngine Distribution Management; it is LWE-specific, not studio-wide |
-| Languages | Simplified Chinese and English at minimum |
+| Languages | Simplified Chinese and English at minimum |\n| Current license | Apache License 2.0 for the current repository and releases; future license changes require a separate decision and must respect existing grants and contributor rights |\n| Brand presentation | A unified LWE startup animation is a long-term product/branding goal; Apache-2.0 does not make splash-screen display mandatory for downstream products |
 
 ## First MVP product definition
 
@@ -195,9 +195,13 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 
 ## License note
 
-The license has not been selected. GPLv3 and AGPLv3 were discussed as candidates. The project direction is that both official 2D and 3D core implementations will be open source when formally released. The exact license and repository-wide licensing policy must be selected before release.
+The current repository is licensed under the **Apache License, Version 2.0**. It permits commercial use, modification, and distribution, including closed-source downstream applications, subject to its terms. The repository includes the canonical license text in `LICENSE` and project attribution information in `NOTICE`.
 
-GPL and AGPL have different obligations, especially for modified versions offered over a network. Third-party code keeps its original license. For example, Godot source under MIT cannot simply be relabeled as GPL. Any reused code must preserve notices and comply with its original terms.
+Apache-2.0 requires preservation of applicable notices, but it does not require downstream games or applications to show an LWE splash screen or startup animation. The startup animation remains a product and branding goal, not a condition imposed by the current license.
+
+A future release may be considered under a different license (including AAL or a purpose-designed license), but this is not automatic. Existing Apache-2.0 releases remain available under the rights already granted. Any future relicensing must account for copyright ownership, third-party components, and contributor permissions. Contributions submitted for inclusion are governed by Apache-2.0 under its Section 5 unless a separate written agreement applies. The project should establish an explicit contributor/relicensing policy before accepting substantial outside contributions if future relicensing is important.
+
+Third-party code keeps its original license. Any reused code must preserve notices and comply with its original terms.
 
 ## Decision process
 
