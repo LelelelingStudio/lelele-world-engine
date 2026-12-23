@@ -88,12 +88,10 @@ impl World {
         WorldSnapshot { seed: self.seed, tick: self.tick, next_entity_id: self.next_entity_id, entities: self.entities.iter().copied().collect() }
     }
     pub fn from_snapshot(snapshot: WorldSnapshot) -> Result<Self, WorldError> {
+        let original_len = snapshot.entities.len();
         let entities: BTreeSet<_> = snapshot.entities.into_iter().collect();
         let max_id = entities.iter().next_back().map(|id| id.0).unwrap_or(0);
-        if entities.len() as u64 != max_id.min(u64::MAX) && max_id >= snapshot.next_entity_id {
-            return Err(WorldError::InvalidSnapshot);
-        }
-        if snapshot.next_entity_id == 0 || max_id >= snapshot.next_entity_id {
+        if entities.len() != original_len || snapshot.next_entity_id == 0 || max_id >= snapshot.next_entity_id {
             return Err(WorldError::InvalidSnapshot);
         }
         Ok(Self { seed: snapshot.seed, tick: snapshot.tick, next_entity_id: snapshot.next_entity_id,
