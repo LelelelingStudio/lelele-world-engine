@@ -57,11 +57,7 @@ pub struct ComponentRegistry {
 }
 
 impl ComponentRegistry {
-    pub fn register<T>(
-        &mut self,
-        id: impl Into<String>,
-        version: u32,
-    ) -> Result<(), WorldError>
+    pub fn register<T>(&mut self, id: impl Into<String>, version: u32) -> Result<(), WorldError>
     where
         T: hecs::Component + Serialize + DeserializeOwned + Clone,
     {
