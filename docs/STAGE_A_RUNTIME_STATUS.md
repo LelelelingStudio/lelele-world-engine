@@ -13,6 +13,7 @@
 - Typed component attach, owned read, update, remove, presence query, and deterministic two-component mutable iteration.
 - LWE-owned component snapshot adapters; restore requires the matching typed component registry.
 - Deterministic sequential system scheduler ordered by explicit priority and registration sequence.
+- Unified tick runner with documented phase order: increment tick → process due events → run systems; includes a multi-tick helper.
 - System read/write schema declarations validated against the registry and enforced by SystemContext for the component operations it exposes.
 - Versioned event queue integrated into World snapshots.
 - Typed event handler registry and tick-by-tick due-event processing.
@@ -25,7 +26,7 @@
 
 ## Current validation
 
-Latest branch commit `c66438840e224af90d3805af5f4729fe60aab1f9fbf3effcfb7e36807663929b` passed all configured checks in GitHub Actions run `51950005587` on 2026-12-26:
+Latest code commit `e4844e836489e87b0ee0bfd7a8efa220b31090b77abd6893a69c62dc6bd6f7f7` passed all configured checks in GitHub Actions run `51950517483` on 2026-12-26:
 
 - Rust formatting
 - Clippy with warnings denied
@@ -33,7 +34,7 @@ Latest branch commit `c66438840e224af90d3805af5f4729fe60aab1f9fbf3effcfb7e368076
 - CLI end-to-end save/reload/resume scenario
 - Diagnostic ECS comparison
 
-The CLI scenario reported: seed 2026, tick 11, one entity, movement system executed, two events processed (one after reload), final position (15, 36).
+The CLI scenario reported: seed 2026, tick 11, one entity, 11 movement-system executions, two events processed (one after reload), final position (35, 26).
 
 ## Component runtime and ECS choice
 
@@ -74,7 +75,6 @@ These are single-run diagnostic observations, not performance claims. The compar
 ## Not yet implemented or not yet verified
 
 - Broader SystemContext operations for structural changes such as spawning entities and attaching/removing components; current context supports declared reads, updates, and typed iteration.
-- A unified tick runner that combines system schedule execution and event processing under one documented phase order.
 - Built-in module descriptors and dependency validation.
 - Strict file-size/count limits and a documented save-format migration policy.
 - Hard process-termination/power-loss tests and platform-specific replacement behavior verification.
@@ -88,7 +88,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 - The repository's Git transport uses SHA-256 object IDs. The default `actions/checkout` initialization used SHA-1 and failed with an object-format mismatch.
 - The workflow now initializes a SHA-256 Git repository before fetching the named branch.
 - Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in run `51945674244`.
-- The latest typed ECS, scheduler, event, storage-failure, and CLI branch passed all configured checks in run `51950005587`.
+- The latest typed ECS, access-controlled scheduler, unified tick runner, event, storage-failure, and CLI branch passed all configured checks in run `51950517483`.
 
 ## Current commands
 
@@ -107,7 +107,7 @@ Record actual command output and toolchain version when testing locally. Update 
 - The JSON save format is an initial development format, not a compatibility promise.
 - Component restoration requires a matching typed registry supplied by the caller.
 - Event handler registrations are not persisted; the application must register handlers before processing restored events.
-- System closures no longer receive direct World access; the current SystemContext enforces declarations for its exposed component APIs. New context APIs must preserve this boundary.
+- System closures do not receive direct World access; SystemContext enforces declarations for its exposed component APIs. It does not yet expose entity spawning or component attach/remove operations.
 - System and event handler failures do not roll back earlier world mutations.
 - Temporary files are uniquely created in the destination directory and validated before replacement. Cross-platform rename-over-existing-file and parent-directory durability behavior are not yet verified.
 - Save loading currently reads the full file into memory; no explicit maximum save-file size is enforced.
