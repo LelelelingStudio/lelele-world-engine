@@ -1,5 +1,7 @@
 # LWE Glossary
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 > Status: terminology reference for the design stage. Unless a term is explicitly marked implemented elsewhere, the systems below are planned or proposed—not shipped capabilities.
 
 Use this page as the first reference when encountering LWE abbreviations. Names may evolve before implementation; update this glossary when a canonical name or responsibility changes.
