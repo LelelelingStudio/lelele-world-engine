@@ -110,12 +110,16 @@ mod tests {
             .attach_component(entity, "example.position", &Position { x: 5, y: 8 })
             .unwrap();
         world.advance(4).unwrap();
+        world
+            .schedule_event(9, 3, "example.marker", 1, &42_u32)
+            .unwrap();
         save_world(&world, &path).unwrap();
         let registry = world.component_registry();
         let loaded = load_world(&path, &registry).unwrap();
         assert_eq!(loaded.seed(), 123);
         assert_eq!(loaded.tick(), 4);
         assert_eq!(loaded.entity_count(), 1);
+        assert_eq!(loaded.pending_event_count(), 1);
         let position: Position = loaded
             .get_component(entity, "example.position")
             .unwrap()
