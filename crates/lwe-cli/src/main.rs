@@ -85,7 +85,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     save_world(&world, &path)?;
 
     let registry = world.component_registry();
-    let restored = load_world(&path, &registry)?;
+    let mut restored = load_world(&path, &registry)?;
+    restored.resume()?;
+    restored.schedule_event(
+        11,
+        0,
+        "example.position.shift",
+        1,
+        &PositionShift {
+            entity: household,
+            dx: 0,
+            dy: 1,
+        },
+    )?;
+    let resumed_reports = restored.advance_with_events(1, &mut event_registry, 100)?;
+    let resumed_event_count = resumed_reports
+        .iter()
+        .map(|report| report.processed_sequences.len())
+        .sum::<usize>();
+    save_world(&restored, &path)?;
     let position: Position = restored
         .get_component(household, "example.position")?
         .ok_or("saved position component was missing")?;
@@ -101,7 +119,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Systems executed: {}",
         system_report.executed_systems.join(", ")
     );
-    println!("Events processed: {processed_event_count}");
+    println!(
+        "Events processed: {} (including {} after reload)",
+        processed_event_count + resumed_event_count,
+        resumed_event_count
+    );
     println!(
         "Household entity: {:?}, position after simulation: ({}, {})",
         household, position.x, position.y
