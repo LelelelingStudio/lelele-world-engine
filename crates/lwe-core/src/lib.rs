@@ -600,11 +600,7 @@ mod tests {
                 0,
                 SystemAccess::default().read("example.position"),
                 move |context| {
-                    context.update_component(
-                        entity,
-                        "example.position",
-                        &Position { x: 99, y: 99 },
-                    )
+                    context.update_component(entity, "example.position", &Position { x: 99, y: 99 })
                 },
             )
             .unwrap();
