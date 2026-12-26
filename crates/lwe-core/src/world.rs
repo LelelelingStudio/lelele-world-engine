@@ -329,6 +329,17 @@ impl World {
         self.registry.component_count(&self.runtime)
     }
 
+    pub(crate) fn ensure_running(&self) -> Result<(), WorldError> {
+        if self.lifecycle != Lifecycle::Running {
+            return Err(WorldError::InvalidLifecycle("run_systems"));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn has_component_schema(&self, schema_id: &str) -> bool {
+        self.registry.contains_schema(schema_id)
+    }
+
     fn ensure_component_mutable(&self, operation: &'static str) -> Result<(), WorldError> {
         if !matches!(self.lifecycle, Lifecycle::Running | Lifecycle::Paused) {
             return Err(WorldError::InvalidLifecycle(operation));
