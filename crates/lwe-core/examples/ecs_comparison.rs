@@ -22,8 +22,8 @@ struct Velocity {
 
 fn measure_prototype() -> Result<(Duration, Duration, i64), Box<dyn std::error::Error>> {
     let mut world = PrototypeWorld::new(1);
-    world.register_component_schema(POSITION_SCHEMA, 1)?;
-    world.register_component_schema(VELOCITY_SCHEMA, 1)?;
+    world.register_component_schema::<Position>(POSITION_SCHEMA, 1)?;
+    world.register_component_schema::<Velocity>(VELOCITY_SCHEMA, 1)?;
     world.start()?;
 
     let setup_start = Instant::now();
@@ -109,14 +109,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     assert_eq!(prototype_value, hecs_value);
 
-    println!("Lelele World Engine — ECS comparison (diagnostic, not a performance claim)");
+    println!("Lelele World Engine — typed ECS wrapper comparison (diagnostic only)");
     println!("Rust benchmark: {ENTITY_COUNT} entities, {UPDATE_PASSES} update passes");
     print_result(
-        "Current JSON/BTreeMap prototype",
+        "LWE typed component API",
         prototype_setup,
         prototype_update,
     );
-    print_result("hecs typed ECS", hecs_setup, hecs_update);
+    print_result("hecs direct query API", hecs_setup, hecs_update);
     println!("Both implementations produced the same checksum: {prototype_value}");
     Ok(())
 }
