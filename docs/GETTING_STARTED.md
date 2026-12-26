@@ -1,71 +1,56 @@
 # Getting Started
 
-> **Current status: design stage.** LWE does not yet provide a runnable engine release, package, installer, or supported build command. This page is an orientation guide—not a claim that a prototype can already be executed.
+> **Current status:** LWE has an experimental Rust workspace, not a packaged engine release or stable SDK. These instructions are for contributors working from source.
 
 ## 1. Understand the project
 
-Lelele World Engine (LWE) is a reusable world-simulation core. It is intended to let developers build different games and simulations using shared world, entity, time, event, data, and persistence foundations.
+LWE is an experimental, local-first world-simulation core. The immediate goal is to validate a small set of reusable foundations—not to build every planned subsystem at once.
 
-The first implementation target is a local 2D Core Runtime. A small fictional city/district is the proving-ground scenario planned after the foundational runtime is available.
+Read [Project Principles](PROJECT_PRINCIPLES.md) first. They define project scope, evidence standards, and deliberately deferred work.
 
-## 2. Choose your reading path
+## 2. What exists now
 
-### If you are evaluating LWE
-1. Read [Project Overview](PROJECT_OVERVIEW.md).
-2. Read [MVP Product Definition](MVP_PRODUCT_DEFINITION.md).
-3. Review [Architecture](ARCHITECTURE.md).
-4. Check [Roadmap](ROADMAP.md) for planned implementation stages.
+- `lwe-core`: basic world lifecycle, world-local monotonic entity ID allocation, integer logical ticks, and an in-memory event queue.
+- `lwe-storage`: an initial versioned JSON save envelope and load validation.
+- `lwe-cli`: a minimal demonstration.
+- A Rust 2021 Cargo workspace using `serde` and `serde_json`.
 
-### If you are a prospective engine contributor
-1. Read [MVP Product Definition](MVP_PRODUCT_DEFINITION.md).
-2. Read [Core Runtime Engine Contracts](CORE_RUNTIME_ENGINES.md).
-3. Read [Runtime and Module Architecture](RUNTIME_AND_MODULE_ARCHITECTURE.md).
-4. Read [Glossary](GLOSSARY.md) when an abbreviation is unfamiliar.
-5. Read the repository [Contributing Guide](../CONTRIBUTING.md).
+Component schemas/storage, system scheduling, event persistence and tick integration, built-in module descriptors, production-grade recovery, and performance baselines are not complete. See [Stage A Runtime Status](STAGE_A_RUNTIME_STATUS.md).
 
-### If you are planning a game or simulation
-1. Read [Project Overview](PROJECT_OVERVIEW.md).
-2. Read [Module System](MODULE_SYSTEM.md).
-3. Review the relevant simulation/domain documents.
-4. Treat all proposed APIs and module formats as provisional until an implementation contract is published.
+## 3. Build and run
 
-## 3. What you can do today
+Prerequisite: Rust stable and Cargo. The repository pins its intended toolchain in `rust-toolchain.toml`.
 
-At this stage, you can:
-- Review and discuss the architecture and product scope.
-- Identify contradictions, missing requirements, or unclear terminology.
-- Propose changes to design documents through the contribution process.
-- Help define test scenarios and measurable acceptance criteria.
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo run -p lwe-cli
+```
 
-You cannot yet:
-- Install or launch an LWE runtime.
-- Create a world through a supported API.
-- Build a game against a stable LWE SDK.
-- Load third-party runtime modules into an implemented engine.
+If a command fails, capture the full output, operating system, `rustc --version`, and commit hash. Do not assume a failed command means the documented behavior is implemented.
 
-Do not copy example commands from unrelated projects and assume they work for LWE.
+## 4. Contributor reading path
 
-## 4. What the first runnable developer path is intended to look like
+1. [Project Principles](PROJECT_PRINCIPLES.md)
+2. [MVP Product Definition](MVP_PRODUCT_DEFINITION.md)
+3. [Stage A Runtime Status](STAGE_A_RUNTIME_STATUS.md)
+4. [Stage A Implementation Plan](STAGE_A_IMPLEMENTATION_PLAN.md)
+5. [Technical Baseline](TECHNICAL_BASELINE.md)
+6. [Core Data Contracts](CORE_DATA_CONTRACTS.md)
+7. [Testing and Quality](TESTING_AND_QUALITY.md)
+8. [Contributing Guide](../CONTRIBUTING.md)
 
-Once the Stage A Core MVP exists, the documented quick-start path should demonstrate:
+## 5. Not available yet
 
-1. Install the supported toolchain for the selected release.
-2. Build the smallest supported LWE target.
-3. Create a minimal world configuration.
-4. Start a world instance.
-5. Create an entity and attach a component.
-6. Advance world time and process one test event.
-7. Save and reload the world.
-8. Run the automated validation tests.
+LWE does not provide a stable SDK, production-ready save compatibility, complete component/system implementation, dynamic third-party plugin loading, renderer, editor, launcher, validated performance target, minimum hardware specification, release package, or installer.
 
-Exact commands, code samples, dependency versions, and platform support will be added only after they are verified against a real implementation.
+Long-term design documents describe possibilities and research topics. They are not promises that those features are implemented or scheduled.
 
-## 5. Supported platforms and requirements
+## 6. Platforms and hardware
 
-No official platform support matrix or minimum hardware specification has been validated yet. Apple Silicon macOS with 16 GB unified memory is an initial development reference, not a promise that every future build will run within a particular memory or performance budget.
+No formal platform support matrix or minimum hardware requirement has been established. Apple Silicon macOS with 16 GB unified memory is an initial development reference, not a guarantee or minimum. The current CI workflow targets Ubuntu, but its first recorded run failed before checkout completed; successful platform validation is outstanding.
 
-Rust with Cargo is the proposed Stage A baseline, subject to the validation gate. The final dependency set, ECS implementation, long-term save representation, and browser build technology remain open. See [Technical Baseline](TECHNICAL_BASELINE.md) and [Decisions and Open Questions](DECISIONS.md).
+## 7. Reporting problems
 
-## 6. Where to report unclear documentation
-
-Use the repository's issue tracker when available, or follow [Contributing](../CONTRIBUTING.md) to propose a documentation correction. Do not publish security-sensitive details in a public issue; see [Security Policy](../SECURITY.md).
+Use the repository issue tracker for reproducible bugs and documentation corrections. Include commands, expected/actual behavior, logs, platform, and commit. Do not publish credentials, private world saves, or security-sensitive details; see [Security Policy](../SECURITY.md).
