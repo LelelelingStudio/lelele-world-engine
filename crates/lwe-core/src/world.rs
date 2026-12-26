@@ -88,10 +88,16 @@ impl std::fmt::Display for WorldError {
                 )
             }
             Self::UndeclaredComponentRead(id) => {
-                write!(f, "system attempted to read undeclared component schema: {id}")
+                write!(
+                    f,
+                    "system attempted to read undeclared component schema: {id}"
+                )
             }
             Self::UndeclaredComponentWrite(id) => {
-                write!(f, "system attempted to write undeclared component schema: {id}")
+                write!(
+                    f,
+                    "system attempted to write undeclared component schema: {id}"
+                )
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
