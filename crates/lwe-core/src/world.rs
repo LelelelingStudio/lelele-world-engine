@@ -43,6 +43,8 @@ pub enum WorldError {
     ComponentTypeMismatch(String),
     ComponentTypeAlreadyRegistered(String),
     InvalidComponentQuery,
+    UndeclaredComponentRead(String),
+    UndeclaredComponentWrite(String),
     UnknownSchema(String),
     UnknownEntity(EntityId),
     DuplicateComponent { entity: EntityId, schema_id: String },
@@ -84,6 +86,12 @@ impl std::fmt::Display for WorldError {
                     f,
                     "component query cannot borrow the same type mutably and immutably"
                 )
+            }
+            Self::UndeclaredComponentRead(id) => {
+                write!(f, "system attempted to read undeclared component schema: {id}")
+            }
+            Self::UndeclaredComponentWrite(id) => {
+                write!(f, "system attempted to write undeclared component schema: {id}")
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
