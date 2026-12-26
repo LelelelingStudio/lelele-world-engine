@@ -189,6 +189,20 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 - Parallel execution, conflict-based batching, rollback, and automatic retries are out of scope until a concrete workload and failure model justify them.
 - Logical tick advancement and due-event processing will be integrated in the next Stage A phase; the current CLI demonstration invokes the schedule explicitly.
 
+## Decision: define bounded, at-most-once event processing for Stage A (2026-12-26)
+
+**Status:** accepted for Stage A.
+
+- Persist event type ID, schema version, target tick, priority, sequence, and JSON payload in the World snapshot.
+- Order due events by ascending target tick, descending priority, then ascending sequence.
+- Process due events one logical tick at a time through advance_with_events, with a caller-supplied maximum number of events per tick.
+- Events created by a handler for the current tick may run in the same tick, subject to the same budget.
+- Unknown handlers and schema-version mismatches leave the event queued and stop the current processing call.
+- A handler failure consumes the event, stops processing, and returns an error. Stage A does not retry or roll back handler side effects.
+- Budget exhaustion leaves unprocessed due events queued. Pending events can be cancelled before processing.
+- Event handler registrations are application-owned and are not serialized. The application must register compatible handlers after loading a world.
+- The plain advance method changes the clock only; applications that need event processing must use advance_with_events or process_due explicitly.
+
 ## Open implementation decisions
 
 1. Final Rust toolchain/MSRV and dependency set after the validation spike.
