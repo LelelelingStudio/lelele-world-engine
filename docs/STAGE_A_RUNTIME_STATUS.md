@@ -1,30 +1,36 @@
-# Stage A Runtime — Initial Implementation
+# Stage A Runtime Status
 
-Copyright (c) 2026 Leleleling Studio. Licensed under Apache-2.0.
+> **Status snapshot:** 2026-12-26. This file records repository evidence, not intended architecture.
 
-This change introduces the first executable baseline, not a completed Stage A engine.
+## Implemented in the current repository
 
-## Included
-
-- Rust stable Cargo workspace with Core, Storage, and CLI crates.
+- Rust Cargo workspace with three crates: `lwe-core`, `lwe-storage`, and `lwe-cli`.
 - Basic world lifecycle and independent world state.
-- Monotonic world-local entity identifiers.
-- Integer logical ticks.
-- Ordered in-memory event queue.
-- Versioned JSON save envelope and validated load.
+- World-local monotonic entity ID allocation.
+- Integer logical tick counter.
+- In-memory event queue with stable ordering by tick, priority, and sequence.
+- Initial versioned JSON save envelope and load validation.
 - Minimal CLI demonstration.
-- GitHub Actions formatting, lint, and test workflow.
+- GitHub Actions workflow configured for formatting, Clippy, and tests.
 
-## Known limitations
+## Not yet implemented or not yet verified
 
-- Components, schema registry, system scheduling, and module descriptors are not implemented yet.
-- Event queue persistence and integration with world ticks are not implemented yet.
-- The save format is an initial development format, not a compatibility promise.
-- Atomic replacement behavior varies by platform; this baseline needs platform-specific recovery tests.
-- No performance claims are made.
-- The CLI is a developer demonstration, not a production launcher.
+- Component schema registry and component storage/query API.
+- System scheduling and execution.
+- Integration between world ticks and event processing.
+- Event queue persistence.
+- Built-in module descriptors and dependency validation.
+- Complete coherent-world snapshot semantics.
+- Platform-specific crash/interruption recovery guarantees.
+- Stable public API or stable save-format compatibility.
+- Reproducible performance baselines or capacity claims.
+- End-to-end create → mutate → advance → save → reload → continue test.
 
-Run from the repository root:
+## CI status
+
+The first recorded GitHub Actions run for the current `main` commit failed during the `actions/checkout` step. Rust toolchain setup, formatting, Clippy, and tests were skipped. Therefore, CI has **not** verified the current code. This is an infrastructure/workflow failure state, not evidence that Rust checks passed or failed.
+
+## Current commands
 
 ```sh
 cargo fmt --all -- --check
@@ -32,3 +38,12 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo run -p lwe-cli
 ```
+
+Record actual command output and toolchain version when testing locally. Update this document only after checking the code and results.
+
+## Known limitations
+
+- The JSON save format is an initial development format, not a compatibility promise.
+- Atomic replacement and recovery behavior require platform-specific tests.
+- The CLI is a developer harness, not a production launcher.
+- No performance claims are made.
