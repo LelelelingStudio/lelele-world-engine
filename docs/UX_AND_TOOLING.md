@@ -1,5 +1,7 @@
 # User Experience and Developer Tooling
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 > Status: UX design proposal. No player UI, editor, inspector, or launcher is implemented by this document.
 
 ## 1. Design objective
