@@ -20,7 +20,6 @@ struct SaveEnvelope {
 }
 
 #[derive(Debug)]
-#[derive(Debug)]
 pub enum StorageError {
     Io(std::io::Error),
     Json(serde_json::Error),
