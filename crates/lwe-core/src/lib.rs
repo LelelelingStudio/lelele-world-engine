@@ -5,7 +5,7 @@ mod component;
 mod event;
 mod world;
 
-pub use component::{ComponentEntry, ComponentSchema};
+pub use component::{ComponentEntry, ComponentRegistry, ComponentSchema};
 pub use event::{Event, EventQueue};
 pub use world::{EntityId, World, WorldError, WorldSnapshot};
 
@@ -45,8 +45,8 @@ mod tests {
         world.start().unwrap();
         world.create_entity().unwrap();
         world.advance(5).unwrap();
-        let snapshot = world.snapshot();
-        let restored = World::from_snapshot(snapshot).unwrap();
+        let snapshot = world.snapshot().unwrap();
+        let restored = World::from_snapshot(snapshot, &world.component_registry()).unwrap();
         assert_eq!(restored.tick(), 5);
         assert_eq!(restored.next_entity_id(), 2);
     }
@@ -93,7 +93,7 @@ mod tests {
             vec![first, second]
         );
         assert_eq!(world.component_count(), 3);
-        assert!(world.remove_component(first, "example.health").unwrap());
+        assert!(world.remove_component::<Health>(first, "example.health").unwrap());
         assert!(!world.remove_component(first, "example.health").unwrap());
         assert_eq!(world.component_count(), 2);
     }
@@ -101,7 +101,7 @@ mod tests {
     #[test]
     fn component_operations_reject_invalid_targets_and_schema_changes() {
         let mut world = World::new(12);
-        assert!(world.register_component_schema("", 1).is_err());
+        assert!(world.register_component_schema::<Position>("", 1).is_err());
         assert!(world
             .register_component_schema("example.position", 0)
             .is_err());
@@ -142,7 +142,7 @@ mod tests {
             .attach_component(entity, "example.position", &Position { x: 21, y: 34 })
             .unwrap();
 
-        let restored = World::from_snapshot(world.snapshot()).unwrap();
+        let restored = World::from_snapshot(world.snapshot().unwrap(), &world.component_registry()).unwrap();
         let position: Position = restored
             .get_component(entity, "example.position")
             .unwrap()
@@ -161,7 +161,7 @@ mod tests {
         world
             .attach_component(entity, "example.position", &Position { x: 1, y: 2 })
             .unwrap();
-        let mut snapshot = world.snapshot();
+        let mut snapshot = world.snapshot().unwrap();
         snapshot.components[0].schema_version = 99;
         assert_eq!(
             World::from_snapshot(snapshot).unwrap_err(),
