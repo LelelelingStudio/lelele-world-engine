@@ -91,9 +91,7 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
     let bytes = serde_json::to_vec_pretty(&envelope)?;
     let (temp, mut file) = create_temp_file(path)?;
 
-    let write_result = file
-        .write_all(&bytes)
-        .and_then(|()| file.sync_all());
+    let write_result = file.write_all(&bytes).and_then(|()| file.sync_all());
     drop(file);
     if let Err(error) = write_result {
         let _ = fs::remove_file(&temp);
