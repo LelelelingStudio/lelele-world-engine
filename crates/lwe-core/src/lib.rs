@@ -46,7 +46,9 @@ mod tests {
         queue.schedule(2, 5, "higher-priority".into());
         queue.schedule(1, 0, "earlier-tick".into());
         let due = queue.drain_due(2);
-        assert_eq!(due.iter().map(|e| e.payload.as_str()).collect::<Vec<_>>(),
-                   vec!["earlier-tick", "higher-priority", "later-priority"]);
+        assert_eq!(
+            due.iter().map(|e| e.payload.as_str()).collect::<Vec<_>>(),
+            vec!["earlier-tick", "higher-priority", "later-priority"]
+        );
     }
 }
