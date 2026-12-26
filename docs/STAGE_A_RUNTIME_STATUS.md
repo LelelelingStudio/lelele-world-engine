@@ -14,12 +14,15 @@
 - `hecs 0.11.4` runtime component storage in the Stage A branch.
 - Typed component attach, owned read, update, remove, presence query, and deterministic two-component mutable iteration.
 - Snapshot serialization through the LWE schema registry; restore requires the matching component registry.
-- CLI example that creates, saves, reloads, and reads a typed component.
+- Deterministic sequential system scheduler ordered by explicit priority and registration sequence.
+- System read/write schema declarations with registry validation.
+- System failure stops later systems and reports previously completed systems; no automatic rollback.
+- CLI example that runs a movement system, advances logical time, saves, reloads, and reads the component.
 - GitHub Actions workflow configured for formatting, Clippy, workspace tests, and a diagnostic ECS comparison.
 
 ## Component data contract — validated prototype
 
-The `feat/component-data-contract` branch replaces the first JSON/BTreeMap runtime prototype with `hecs` typed storage. The latest branch commit `4390a0a606d14da950740350541441ff08c146d1cd7af74afec27d97480be671` passed formatting, Clippy, workspace tests, and the diagnostic comparison in GitHub Actions run `51947390957` on 2026-12-26.
+The `feat/component-data-contract` branch replaces the first JSON/BTreeMap runtime prototype with `hecs` typed storage. The latest branch commit `7bfbb6be4b8a076201b814977742c42e12cc13c0bbbcfc17bd128519600560ef` passed formatting, Clippy, workspace tests, the CLI save/reload scenario, and the diagnostic ECS comparison in GitHub Actions run `51948066626` on 2026-12-26.
 
 Current behavior:
 
@@ -45,7 +48,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 
 ## Not yet implemented or not yet verified
 
-- General sequential system registration and scheduling.
+- Integration between system execution, logical tick advancement, and due-event processing.
 - Integration between world ticks and due-event processing.
 - Event queue persistence.
 - Built-in module descriptors and dependency validation.
@@ -79,6 +82,8 @@ Record actual command output and toolchain version when testing locally. Update 
 - The JSON save format is an initial development format, not a compatibility promise.
 - The snapshot currently stores registered component data; pending events are not yet part of a coherent snapshot.
 - Component restoration requires a matching typed registry supplied by the caller.
+- System read/write declarations are validated metadata only; closure accesses are not yet sandboxed or enforced.
+- System failures stop later systems but do not roll back changes made by earlier systems.
 - Atomic replacement and recovery behavior require platform-specific tests.
 - The CLI is a developer harness, not a production launcher.
 - No performance claims or capacity guarantees are made.
