@@ -13,7 +13,7 @@
 - Typed component attach, owned read, update, remove, presence query, and deterministic two-component mutable iteration.
 - LWE-owned component snapshot adapters; restore requires the matching typed component registry.
 - Deterministic sequential system scheduler ordered by explicit priority and registration sequence.
-- System read/write schema declarations validated against the registry. These declarations are metadata, not enforced access guards.
+- System read/write schema declarations validated against the registry and enforced by SystemContext for the component operations it exposes.
 - Versioned event queue integrated into World snapshots.
 - Typed event handler registry and tick-by-tick due-event processing.
 - Event ordering by tick, descending priority, then sequence.
@@ -73,7 +73,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 
 ## Not yet implemented or not yet verified
 
-- Runtime enforcement of system read/write declarations.
+- Broader SystemContext operations for structural changes such as spawning entities and attaching/removing components; current context supports declared reads, updates, and typed iteration.
 - A unified tick runner that combines system schedule execution and event processing under one documented phase order.
 - Built-in module descriptors and dependency validation.
 - Strict file-size/count limits and a documented save-format migration policy.
@@ -107,7 +107,7 @@ Record actual command output and toolchain version when testing locally. Update 
 - The JSON save format is an initial development format, not a compatibility promise.
 - Component restoration requires a matching typed registry supplied by the caller.
 - Event handler registrations are not persisted; the application must register handlers before processing restored events.
-- System read/write declarations are validated metadata only; closure accesses are not yet sandboxed or enforced.
+- System closures no longer receive direct World access; the current SystemContext enforces declarations for its exposed component APIs. New context APIs must preserve this boundary.
 - System and event handler failures do not roll back earlier world mutations.
 - Temporary files are uniquely created in the destination directory and validated before replacement. Cross-platform rename-over-existing-file and parent-directory durability behavior are not yet verified.
 - Save loading currently reads the full file into memory; no explicit maximum save-file size is enforced.
