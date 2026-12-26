@@ -89,6 +89,7 @@ pub fn load_world(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lwe_core::EventRegistry;
     use serde::{Deserialize, Serialize};
 
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -115,7 +116,7 @@ mod tests {
             .unwrap();
         save_world(&world, &path).unwrap();
         let registry = world.component_registry();
-        let loaded = load_world(&path, &registry).unwrap();
+        let mut loaded = load_world(&path, &registry).unwrap();
         assert_eq!(loaded.seed(), 123);
         assert_eq!(loaded.tick(), 4);
         assert_eq!(loaded.entity_count(), 1);
@@ -125,6 +126,29 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(position, Position { x: 5, y: 8 });
+
+        loaded.resume().unwrap();
+        let mut event_registry = EventRegistry::new();
+        event_registry
+            .register::<u32, _>("example.marker", 1, |_, value| {
+                if value == 42 {
+                    Ok(())
+                } else {
+                    Err(WorldError::EventPayload("unexpected marker value".into()))
+                }
+            })
+            .unwrap();
+        let reports = loaded
+            .advance_with_events(5, &mut event_registry, 10)
+            .unwrap();
+        assert_eq!(loaded.tick(), 9);
+        assert_eq!(reports[4].processed_sequences, vec![0]);
+        assert_eq!(loaded.pending_event_count(), 0);
+        save_world(&loaded, &path).unwrap();
+
+        let continued = load_world(&path, &registry).unwrap();
+        assert_eq!(continued.tick(), 9);
+        assert_eq!(continued.pending_event_count(), 0);
         let _ = fs::remove_file(path);
     }
 }
