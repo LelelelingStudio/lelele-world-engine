@@ -161,6 +161,86 @@ mod tests {
     }
 
     #[test]
+    fn unified_tick_runs_events_before_systems() {
+        let mut world = World::new(30);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world
+            .register_component_schema::<Velocity>("example.velocity", 1)
+            .unwrap();
+        world.start().unwrap();
+        let entity = world.create_entity().unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 0, y: 0 })
+            .unwrap();
+        world
+            .attach_component(entity, "example.velocity", &Velocity(1))
+            .unwrap();
+
+        let mut systems = SystemSchedule::new();
+        systems
+            .add_system(
+                "movement",
+                0,
+                SystemAccess::default()
+                    .read("example.velocity")
+                    .write("example.position"),
+                |context| {
+                    context.for_each2_mut::<Position, Velocity, _>(
+                        "example.position",
+                        "example.velocity",
+                        |_, position, velocity| {
+                            position.x += velocity.0;
+                        },
+                    )
+                },
+            )
+            .unwrap();
+
+        let mut events = EventRegistry::new();
+        events
+            .register::<PositionShift, _>("example.position.shift", 1, |world, event| {
+                let mut position: Position = world
+                    .get_component(event.entity, "example.position")?
+                    .ok_or(WorldError::MissingComponent {
+                        entity: event.entity,
+                        schema_id: "example.position".into(),
+                    })?;
+                position.x += event.dx;
+                world.update_component(event.entity, "example.position", &position)
+            })
+            .unwrap();
+        world
+            .schedule_event(
+                2,
+                0,
+                "example.position.shift",
+                1,
+                &PositionShift {
+                    entity,
+                    dx: 10,
+                    dy: 0,
+                },
+            )
+            .unwrap();
+
+        let reports = world.run_ticks(3, &mut systems, &mut events, 10).unwrap();
+        assert_eq!(reports.len(), 3);
+        assert_eq!(reports[0].tick, 1);
+        assert!(reports[0].processed_event_sequences.is_empty());
+        assert_eq!(reports[1].tick, 2);
+        assert_eq!(reports[1].processed_event_sequences, vec![0]);
+        assert_eq!(reports[2].tick, 3);
+        assert_eq!(reports[2].executed_systems, vec!["movement"]);
+        let position: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(position.x, 13);
+    }
+
+    #[test]
     fn sequential_schedule_runs_by_order_then_registration_sequence() {
         let mut world = World::new(16);
         world
