@@ -1,5 +1,7 @@
 # Architecture
 
+> **Status:** conceptual map. Logical layers and composition levels do not require separate crates, processes, or independently shipped engines. The current implementation is only the small workspace described in [Stage A Runtime Status](STAGE_A_RUNTIME_STATUS.md). Prefer the simplest architecture that satisfies a tested use case.
+
 ## 1. High-level structure
 
 LWE is organized into three levels:
