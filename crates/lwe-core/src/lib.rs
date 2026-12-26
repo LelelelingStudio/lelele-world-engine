@@ -3,10 +3,12 @@
 
 mod component;
 mod event;
+mod schedule;
 mod world;
 
 pub use component::{ComponentEntry, ComponentRegistry, ComponentSchema};
 pub use event::{Event, EventQueue};
+pub use schedule::{SystemAccess, SystemError, SystemRunReport, SystemSchedule};
 pub use world::{EntityId, World, WorldError, WorldSnapshot};
 
 #[cfg(test)]
@@ -141,6 +143,109 @@ mod tests {
         assert!(world
             .update_component(EntityId(999), "example.position", &Position { x: 1, y: 1 })
             .is_err());
+    }
+
+    #[test]
+    fn sequential_schedule_runs_by_order_then_registration_sequence() {
+        let mut world = World::new(16);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world
+            .register_component_schema::<Velocity>("example.velocity", 1)
+            .unwrap();
+        world.start().unwrap();
+        let entity = world.create_entity().unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 0, y: 0 })
+            .unwrap();
+        world
+            .attach_component(entity, "example.velocity", &Velocity(4))
+            .unwrap();
+
+        let mut schedule = SystemSchedule::new();
+        schedule
+            .add_system("late-a", 10, SystemAccess::default(), |_| Ok(()))
+            .unwrap();
+        schedule
+            .add_system(
+                "movement",
+                0,
+                SystemAccess::default()
+                    .read("example.velocity")
+                    .write("example.position"),
+                |world| {
+                    world.for_each2_mut::<Position, Velocity, _>(
+                        "example.position",
+                        "example.velocity",
+                        |_, position, velocity| {
+                            position.x += velocity.0;
+                        },
+                    )
+                },
+            )
+            .unwrap();
+        schedule
+            .add_system("late-b", 10, SystemAccess::default(), |_| Ok(()))
+            .unwrap();
+
+        let report = schedule.run(&mut world).unwrap();
+        assert_eq!(
+            report.executed_systems,
+            vec!["movement", "late-a", "late-b"]
+        );
+        let position: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(position.x, 4);
+    }
+
+    #[test]
+    fn schedule_stops_on_failure_and_reports_completed_systems() {
+        let mut world = World::new(17);
+        world.start().unwrap();
+        let mut schedule = SystemSchedule::new();
+        schedule
+            .add_system("first", 0, SystemAccess::default(), |_| Ok(()))
+            .unwrap();
+        schedule
+            .add_system("failure", 1, SystemAccess::default(), |_| {
+                Err(WorldError::TickOverflow)
+            })
+            .unwrap();
+        schedule
+            .add_system("must-not-run", 2, SystemAccess::default(), |_| Ok(()))
+            .unwrap();
+
+        let error = schedule.run(&mut world).unwrap_err();
+        assert_eq!(
+            error,
+            SystemError::ExecutionFailed {
+                system: "failure".into(),
+                completed_systems: vec!["first".into()],
+                source: WorldError::TickOverflow,
+            }
+        );
+    }
+
+    #[test]
+    fn schedule_rejects_invalid_access_and_duplicate_names() {
+        let mut schedule = SystemSchedule::new();
+        let conflict = SystemAccess::default()
+            .read("example.position")
+            .write("example.position");
+        assert_eq!(
+            schedule.add_system("invalid", 0, conflict, |_| Ok(())),
+            Err(SystemError::ReadWriteConflict("example.position".into()))
+        );
+        schedule
+            .add_system("unique", 0, SystemAccess::default(), |_| Ok(()))
+            .unwrap();
+        assert_eq!(
+            schedule.add_system("unique", 1, SystemAccess::default(), |_| Ok(())),
+            Err(SystemError::DuplicateSystemName("unique".into()))
+        );
     }
 
     #[test]
