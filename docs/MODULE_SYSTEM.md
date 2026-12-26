@@ -1,5 +1,7 @@
 # Module System
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. Three-level model
 
 LWE uses a three-level modular structure.
