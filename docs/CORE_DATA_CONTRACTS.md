@@ -1,5 +1,7 @@
 # Core Data Contracts for Stage A
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 > Status: proposed behavioral contract for the first implementation. Exact Rust types and method signatures will be written alongside tested code; this document defines semantics, not a frozen public API.
 
 ## 1. World identity and lifecycle
