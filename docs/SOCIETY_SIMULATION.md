@@ -1,5 +1,7 @@
 # Society, Economy, Politics, and Organization Simulation
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. LSSI — Lelele Society Simulation Infrastructure
 
 LSSI is the proposed umbrella for reusable social simulation. It should support modern, historical, science-fiction, fantasy, and other fictional settings without hardcoding one real-world political or economic model.
