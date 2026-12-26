@@ -12,7 +12,7 @@ pub use event::{
     EventRegistry, EventRegistryError,
 };
 pub use schedule::{SystemAccess, SystemContext, SystemError, SystemRunReport, SystemSchedule};
-pub use world::{EntityId, World, WorldError, WorldSnapshot};
+pub use world::{EntityId, TickError, TickReport, World, WorldError, WorldSnapshot};
 
 #[cfg(test)]
 mod tests {
