@@ -98,18 +98,26 @@ impl std::fmt::Display for SystemError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidSystemName => write!(f, "system name must not be empty"),
-            Self::InvalidSchemaId => write!(f, "system access contains an empty component schema ID"),
-            Self::DuplicateSystemName(name) => write!(f, "system name is already registered: {name}"),
+            Self::InvalidSchemaId => {
+                write!(f, "system access contains an empty component schema ID")
+            }
+            Self::DuplicateSystemName(name) => {
+                write!(f, "system name is already registered: {name}")
+            }
             Self::ReadWriteConflict(schema) => {
-                write!(f, "system cannot declare the same schema as both read and write: {schema}")
+                write!(
+                    f,
+                    "system cannot declare the same schema as both read and write: {schema}"
+                )
             }
             Self::SequenceExhausted => write!(f, "system registration sequence exhausted"),
             Self::World(error) => write!(f, "world is not ready to run systems: {error}"),
             Self::UnknownSchema {
-                system,
-                schema_id,
-                ..
-            } => write!(f, "system {system} references an unknown component schema: {schema_id}"),
+                system, schema_id, ..
+            } => write!(
+                f,
+                "system {system} references an unknown component schema: {schema_id}"
+            ),
             Self::ExecutionFailed { system, source, .. } => {
                 write!(f, "system {system} failed: {source}")
             }
