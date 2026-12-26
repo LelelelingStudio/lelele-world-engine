@@ -188,6 +188,8 @@ impl World {
         Ok(())
     }
 
+    /// Advance the logical clock only; this method does not process queued events.
+    /// Use advance_with_events when due-event processing is required.
     pub fn advance(&mut self, ticks: u64) -> Result<(), WorldError> {
         if self.lifecycle != Lifecycle::Running {
             return Err(WorldError::InvalidLifecycle("advance"));
