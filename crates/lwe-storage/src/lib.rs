@@ -313,7 +313,10 @@ mod tests {
         let path = test_path("directory-destination");
         fs::create_dir(&path).unwrap();
         let world = World::new(57);
-        assert!(matches!(save_world(&world, &path), Err(StorageError::Io(_))));
+        assert!(matches!(
+            save_world(&world, &path),
+            Err(StorageError::Io(_))
+        ));
         assert!(path.is_dir());
 
         let file_name = path.file_name().unwrap().to_string_lossy();
@@ -321,9 +324,7 @@ mod tests {
         let leftovers = fs::read_dir(path.parent().unwrap())
             .unwrap()
             .filter_map(Result::ok)
-            .filter(|entry| {
-                entry.file_name().to_string_lossy().starts_with(&prefix)
-            })
+            .filter(|entry| entry.file_name().to_string_lossy().starts_with(&prefix))
             .count();
         assert_eq!(leftovers, 0);
         let _ = fs::remove_dir(path);
