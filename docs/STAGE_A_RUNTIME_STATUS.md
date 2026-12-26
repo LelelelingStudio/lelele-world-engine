@@ -19,11 +19,13 @@
 - Event ordering by tick, descending priority, then sequence.
 - Same-tick event processing budget, event cancellation, and explicit handler failure behavior.
 - CLI scenario that runs a movement system, schedules an event, advances ticks, saves, reloads, resumes, processes another event, and saves again.
+- Save-file validation tests for truncated JSON, unsupported versions, invalid snapshots, serialization failures, and failed destination replacement.
+- Unique same-directory temporary save files created with create-new semantics, validated before replacement, and cleaned up on failure.
 - GitHub Actions workflow for formatting, Clippy, workspace tests, CLI end-to-end execution, and a diagnostic ECS comparison.
 
 ## Current validation
 
-Latest branch commit `f27745212ef09ccfb53e306c33a834da0616e42269e50007c4e918e457720d62` passed all configured checks in GitHub Actions run `51949284480` on 2026-12-26:
+Latest branch commit `c66438840e224af90d3805af5f4729fe60aab1f9fbf3effcfb7e36807663929b` passed all configured checks in GitHub Actions run `51950005587` on 2026-12-26:
 
 - Rust formatting
 - Clippy with warnings denied
@@ -75,7 +77,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 - A unified tick runner that combines system schedule execution and event processing under one documented phase order.
 - Built-in module descriptors and dependency validation.
 - Strict file-size/count limits and a documented save-format migration policy.
-- Storage failure-injection tests for truncated files, unsupported versions, interrupted writes, and platform-specific replacement behavior.
+- Hard process-termination/power-loss tests and platform-specific replacement behavior verification.
 - Platform-specific crash/interruption recovery guarantees.
 - Stable public API or stable save-format compatibility.
 - Reproducible performance baselines on the target Apple Silicon device.
@@ -86,7 +88,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 - The repository's Git transport uses SHA-256 object IDs. The default `actions/checkout` initialization used SHA-1 and failed with an object-format mismatch.
 - The workflow now initializes a SHA-256 Git repository before fetching the named branch.
 - Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in run `51945674244`.
-- The latest typed ECS, scheduler, event, storage, and CLI branch passed all configured checks in run `51949284480`.
+- The latest typed ECS, scheduler, event, storage-failure, and CLI branch passed all configured checks in run `51950005587`.
 
 ## Current commands
 
@@ -107,6 +109,7 @@ Record actual command output and toolchain version when testing locally. Update 
 - Event handler registrations are not persisted; the application must register handlers before processing restored events.
 - System read/write declarations are validated metadata only; closure accesses are not yet sandboxed or enforced.
 - System and event handler failures do not roll back earlier world mutations.
-- Atomic replacement and recovery behavior require platform-specific tests.
+- Temporary files are uniquely created in the destination directory and validated before replacement. Cross-platform rename-over-existing-file and parent-directory durability behavior are not yet verified.
+- Save loading currently reads the full file into memory; no explicit maximum save-file size is enforced.
 - The CLI is a developer harness, not a production launcher.
 - No performance claims or capacity guarantees are made.
