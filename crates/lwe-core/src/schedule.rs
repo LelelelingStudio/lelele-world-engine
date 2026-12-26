@@ -1,10 +1,11 @@
-use crate::{World, WorldError};
+use crate::{EntityId, World, WorldError};
+use serde::{de::DeserializeOwned, Serialize};
 use std::collections::BTreeSet;
 
 /// Declares the component schemas a system reads and writes.
 ///
-/// These declarations are validated against the world's registry and are metadata for future
-/// conflict analysis. They do not yet sandbox or enforce the closure's actual accesses.
+/// System closures receive a SystemContext rather than direct World access. The context checks
+/// these declarations for every component operation it exposes.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct SystemAccess {
     reads: BTreeSet<String>,
@@ -38,7 +39,90 @@ impl SystemAccess {
     }
 }
 
-type SystemRunner = Box<dyn FnMut(&mut World) -> Result<(), WorldError>>;
+/// Restricted access to a World while one scheduled system is running.
+pub struct SystemContext<'a> {
+    world: &'a mut World,
+    access: &'a SystemAccess,
+}
+
+impl SystemContext<'_> {
+    fn require_read(&self, schema_id: &str) -> Result<(), WorldError> {
+        if self.access.reads.contains(schema_id) {
+            Ok(())
+        } else {
+            Err(WorldError::UndeclaredComponentRead(schema_id.to_owned()))
+        }
+    }
+
+    fn require_write(&self, schema_id: &str) -> Result<(), WorldError> {
+        if self.access.writes.contains(schema_id) {
+            Ok(())
+        } else {
+            Err(WorldError::UndeclaredComponentWrite(schema_id.to_owned()))
+        }
+    }
+
+    pub fn tick(&self) -> u64 {
+        self.world.tick()
+    }
+
+    pub fn entity_count(&self) -> usize {
+        self.world.entity_count()
+    }
+
+    pub fn get_component<T>(
+        &self,
+        entity: EntityId,
+        schema_id: &str,
+    ) -> Result<Option<T>, WorldError>
+    where
+        T: hecs::Component + Serialize + DeserializeOwned + Clone,
+    {
+        self.require_read(schema_id)?;
+        self.world.get_component(entity, schema_id)
+    }
+
+    pub fn update_component<T>(
+        &mut self,
+        entity: EntityId,
+        schema_id: &str,
+        value: &T,
+    ) -> Result<(), WorldError>
+    where
+        T: hecs::Component + Serialize + DeserializeOwned + Clone,
+    {
+        self.require_write(schema_id)?;
+        self.world.update_component(entity, schema_id, value)
+    }
+
+    pub fn entities_with_component(
+        &self,
+        schema_id: &str,
+    ) -> Result<Vec<EntityId>, WorldError> {
+        self.require_read(schema_id)?;
+        self.world.entities_with_component(schema_id)
+    }
+
+    /// Mutate one declared component while reading another declared component.
+    pub fn for_each2_mut<A, B, F>(
+        &mut self,
+        write_schema: &str,
+        read_schema: &str,
+        operation: F,
+    ) -> Result<(), WorldError>
+    where
+        A: hecs::Component + Serialize + DeserializeOwned + Clone,
+        B: hecs::Component + Serialize + DeserializeOwned + Clone,
+        F: FnMut(EntityId, &mut A, &B),
+    {
+        self.require_write(write_schema)?;
+        self.require_read(read_schema)?;
+        self.world
+            .for_each2_mut::<A, B, F>(write_schema, read_schema, operation)
+    }
+}
+
+type SystemRunner = Box<dyn for<'a> FnMut(&mut SystemContext<'a>) -> Result<(), WorldError>>;
 
 struct SystemEntry {
     name: String,
@@ -150,7 +234,7 @@ impl SystemSchedule {
         run: F,
     ) -> Result<(), SystemError>
     where
-        F: FnMut(&mut World) -> Result<(), WorldError> + 'static,
+        F: for<'a> FnMut(&mut SystemContext<'a>) -> Result<(), WorldError> + 'static,
     {
         let name = name.into();
         if name.trim().is_empty() {
@@ -198,7 +282,14 @@ impl SystemSchedule {
                 }
             }
 
-            if let Err(source) = (system.run)(world) {
+            let result = {
+                let mut context = SystemContext {
+                    world,
+                    access: &system.access,
+                };
+                (system.run)(&mut context)
+            };
+            if let Err(source) = result {
                 return Err(SystemError::ExecutionFailed {
                     system: system.name.clone(),
                     completed_systems: completed,
