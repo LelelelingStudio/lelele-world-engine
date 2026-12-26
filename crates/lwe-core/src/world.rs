@@ -168,6 +168,7 @@ impl World {
         value: &T,
     ) -> Result<(), WorldError> {
         self.ensure_component_target(entity, schema_id)?;
+        self.ensure_component_mutable("attach_component")?;
         if self.components.get(&entity).is_some_and(|items| items.contains_key(schema_id)) {
             return Err(WorldError::DuplicateComponent {
                 entity,
@@ -203,6 +204,7 @@ impl World {
         value: &T,
     ) -> Result<(), WorldError> {
         self.ensure_component_target(entity, schema_id)?;
+        self.ensure_component_mutable("update_component")?;
         if !self.components.get(&entity).is_some_and(|items| items.contains_key(schema_id)) {
             return Err(WorldError::MissingComponent {
                 entity,
@@ -223,6 +225,7 @@ impl World {
         schema_id: &str,
     ) -> Result<bool, WorldError> {
         self.ensure_component_target(entity, schema_id)?;
+        self.ensure_component_mutable("remove_component")?;
         let removed = self.components.get_mut(&entity)
             .is_some_and(|items| items.remove(schema_id).is_some());
         if self.components.get(&entity).is_some_and(BTreeMap::is_empty) {
@@ -243,6 +246,13 @@ impl World {
 
     pub fn component_count(&self) -> usize {
         self.components.values().map(BTreeMap::len).sum()
+    }
+
+    fn ensure_component_mutable(&self, operation: &'static str) -> Result<(), WorldError> {
+        if !matches!(self.lifecycle, Lifecycle::Running | Lifecycle::Paused) {
+            return Err(WorldError::InvalidLifecycle(operation));
+        }
+        Ok(())
     }
 
     fn ensure_component_target(&self, entity: EntityId, schema_id: &str) -> Result<(), WorldError> {
