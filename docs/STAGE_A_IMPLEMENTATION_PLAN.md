@@ -32,12 +32,12 @@ A successful compile or isolated demo is not Stage A completion.
 
 ## Phase 2 — Simple system execution
 
-- [ ] Implement a sequential system/query pass.
-- [ ] Declare required read/write component access.
-- [ ] Define stable behavior where ordering matters; do not promise ordering where it does not.
-- [ ] Test independent world instances and mutation boundaries.
+- [x] Implement a sequential system/query pass with explicit order and registration sequence.
+- [x] Declare required read/write component schemas and validate declarations against the world registry. These are metadata, not enforced access guards yet.
+- [x] Define stable behavior where ordering matters: systems run by order then registration sequence; typed query iteration uses ascending external entity ID.
+- [x] Test independent world instances, owned-read mutation boundaries, schema validation, and failure-stop behavior.
 
-**Exit gate:** one system updates matching entities through the supported API. Parallel scheduling is not required.
+**Exit gate:** passed in CI. The CLI runs a movement system, advances the logical clock, saves, reloads with the typed registry, and verifies the resulting component. Parallel scheduling is not included.
 
 ## Phase 3 — Time and events
 
