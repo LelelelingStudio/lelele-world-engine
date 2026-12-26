@@ -1,5 +1,7 @@
 # World Streaming and Chunk System
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. Purpose
 
 The world should be divided into manageable spatial regions so that simulation, data transfer, memory use, and rendering can scale with player location and device capability.
