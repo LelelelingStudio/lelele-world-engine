@@ -1,4 +1,6 @@
-use lwe_core::{SystemAccess, SystemSchedule, World};
+use lwe_core::{
+    EntityId, EventRegistry, SystemAccess, SystemSchedule, World, WorldError,
+};
 use lwe_storage::{load_world, save_world};
 use serde::{Deserialize, Serialize};
 
@@ -12,6 +14,13 @@ struct Position {
 struct Velocity {
     x: i32,
     y: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct PositionShift {
+    entity: EntityId,
+    dx: i32,
+    dy: i32,
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -45,8 +54,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
         },
     )?;
-    let report = schedule.run(&mut world)?;
-    world.advance(10)?;
+    let system_report = schedule.run(&mut world)?;
+
+    let mut event_registry = EventRegistry::new();
+    event_registry.register::<PositionShift, _>(
+        "example.position.shift",
+        1,
+        |world, event| {
+            let mut position: Position = world
+                .get_component(event.entity, "example.position")?
+                .ok_or(WorldError::MissingComponent {
+                    entity: event.entity,
+                    schema_id: "example.position".into(),
+                })?;
+            position.x += event.dx;
+            position.y += event.dy;
+            world.update_component(event.entity, "example.position", &position)
+        },
+    )?;
+    world.schedule_event(
+        5,
+        0,
+        "example.position.shift",
+        1,
+        &PositionShift {
+            entity: household,
+            dx: 1,
+            dy: 2,
+        },
+    )?;
+    let event_reports = world.advance_with_events(10, &mut event_registry, 100)?;
+    let processed_event_count = event_reports
+        .iter()
+        .map(|report| report.processed_sequences.len())
+        .sum::<usize>();
     save_world(&world, &path)?;
 
     let registry = world.component_registry();
@@ -62,7 +103,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         restored.tick(),
         restored.entity_count()
     );
-    println!("Systems executed: {}", report.executed_systems.join(", "));
+    println!(
+        "Systems executed: {}",
+        system_report.executed_systems.join(", ")
+    );
+    println!("Events processed: {processed_event_count}");
     println!(
         "Household entity: {:?}, position after simulation: ({}, {})",
         household, position.x, position.y
