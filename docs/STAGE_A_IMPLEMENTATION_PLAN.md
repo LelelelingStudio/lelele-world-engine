@@ -56,10 +56,11 @@ A successful compile or isolated demo is not Stage A completion.
 - [x] Validate duplicate IDs, allocator state, schema versions, component ownership, and event sequence state before activation.
 - [x] Load into a candidate World and return it only after validation.
 - [x] Write to a temporary file, read it back, validate it, then replace the destination.
-- [ ] Test malformed, truncated, unsupported-version, and interrupted-save cases at the storage-file boundary.
+- [x] Test truncated JSON, unsupported format versions, invalid snapshots, snapshot-serialization failure, and failed destination replacement. The known-good save remains unchanged on preflight failure; failed replacement cleans its temporary file.
 - [ ] Define and document unknown-field and migration behavior; current format remains experimental.
+- [ ] Verify replace-existing behavior and durability on macOS and Windows; hard process-termination/power-loss testing is not yet performed.
 
-**Exit gate:** the successful create → mutate → advance → process event → save → reload → continue path passes in CI. Phase 4 remains open until storage failure-injection tests and format policy are complete.
+**Exit gate:** the successful path and current storage failure tests pass in CI. Phase 4 remains open until migration policy and cross-platform durability behavior are defined and verified.
 
 ## Phase 5 — Minimal diagnostics and CLI scenario
 
