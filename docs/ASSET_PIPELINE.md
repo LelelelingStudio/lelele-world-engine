@@ -1,5 +1,7 @@
 # Asset and Resource Pipeline
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 This document records the planned asset-management direction for LWE presentation and game packages. It is a design specification, not an implemented importer or marketplace.
 
 ## 1. LARI identity and scope
