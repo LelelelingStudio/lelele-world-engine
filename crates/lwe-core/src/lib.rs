@@ -11,7 +11,7 @@ pub use event::{
     Event, EventProcessError, EventProcessReport, EventQueue, EventQueueError, EventQueueSnapshot,
     EventRegistry, EventRegistryError,
 };
-pub use schedule::{SystemAccess, SystemError, SystemRunReport, SystemSchedule};
+pub use schedule::{SystemAccess, SystemContext, SystemError, SystemRunReport, SystemSchedule};
 pub use world::{EntityId, World, WorldError, WorldSnapshot};
 
 #[cfg(test)]
@@ -579,6 +579,49 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(stored, Position { x: 3, y: 4 });
+    }
+
+    #[test]
+    fn system_context_rejects_undeclared_component_writes() {
+        let mut world = World::new(29);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world.start().unwrap();
+        let entity = world.create_entity().unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 1, y: 2 })
+            .unwrap();
+
+        let mut schedule = SystemSchedule::new();
+        schedule
+            .add_system(
+                "unauthorized-writer",
+                0,
+                SystemAccess::default().read("example.position"),
+                move |context| {
+                    context.update_component(
+                        entity,
+                        "example.position",
+                        &Position { x: 99, y: 99 },
+                    )
+                },
+            )
+            .unwrap();
+
+        assert_eq!(
+            schedule.run(&mut world).unwrap_err(),
+            SystemError::ExecutionFailed {
+                system: "unauthorized-writer".into(),
+                completed_systems: Vec::new(),
+                source: WorldError::UndeclaredComponentWrite("example.position".into()),
+            }
+        );
+        let stored: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored, Position { x: 1, y: 2 });
     }
 
     #[test]
