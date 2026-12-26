@@ -36,18 +36,14 @@ fn measure_prototype() -> Result<(Duration, Duration, i64), Box<dyn std::error::
 
     let update_start = Instant::now();
     for _ in 0..UPDATE_PASSES {
-        let entities = world.entities_with_component(POSITION_SCHEMA)?;
-        for entity in entities {
-            let mut position: Position = world
-                .get_component(entity, POSITION_SCHEMA)?
-                .expect("position component exists");
-            let velocity: Velocity = world
-                .get_component(entity, VELOCITY_SCHEMA)?
-                .expect("velocity component exists");
-            position.x += velocity.x;
-            position.y += velocity.y;
-            world.update_component(entity, POSITION_SCHEMA, &position)?;
-        }
+        world.for_each2_mut::<Position, Velocity, _>(
+            POSITION_SCHEMA,
+            VELOCITY_SCHEMA,
+            |_, position, velocity| {
+                position.x += velocity.x;
+                position.y += velocity.y;
+            },
+        )?;
     }
     let update_time = update_start.elapsed();
 
@@ -111,7 +107,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Lelele World Engine — typed ECS wrapper comparison (diagnostic only)");
     println!("Rust benchmark: {ENTITY_COUNT} entities, {UPDATE_PASSES} update passes");
-    print_result("LWE typed component API", prototype_setup, prototype_update);
+    print_result("LWE ordered typed query", prototype_setup, prototype_update);
     print_result("hecs direct query API", hecs_setup, hecs_update);
     println!("Both implementations produced the same checksum: {prototype_value}");
     Ok(())
