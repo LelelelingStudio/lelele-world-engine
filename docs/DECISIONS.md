@@ -203,6 +203,17 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 - Event handler registrations are application-owned and are not serialized. The application must register compatible handlers after loading a world.
 - The plain advance method changes the clock only; applications that need event processing must use advance_with_events or process_due explicitly.
 
+## Decision: use a unified deterministic tick phase order (2026-12-26)
+
+**Status:** accepted for Stage A.
+
+- Each World::step increments the logical tick first.
+- Due events for the new tick are processed second, in their deterministic queue order and within the configured event budget.
+- The sequential SystemSchedule runs third, ordered by explicit order then registration sequence.
+- Systems therefore observe mutations made by events due on the same tick.
+- If event processing fails, systems for that tick do not run. If a system fails, the tick and any already processed event effects remain applied; no automatic rollback is performed.
+- World::advance remains a clock-only primitive. Applications that want the complete simulation phase order should use step or run_ticks.
+
 ## Open implementation decisions
 
 1. Final Rust toolchain/MSRV and dependency set after the validation spike.
