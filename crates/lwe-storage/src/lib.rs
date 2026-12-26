@@ -20,6 +20,7 @@ struct SaveEnvelope {
 }
 
 #[derive(Debug)]
+#[derive(Debug)]
 pub enum StorageError {
     Io(std::io::Error),
     Json(serde_json::Error),
@@ -300,10 +301,11 @@ mod tests {
             .attach_component(entity, "example.flaky", &component)
             .unwrap();
 
-        assert!(matches!(
-            save_world(&failing, &path),
-            Err(StorageError::World(WorldError::ComponentData(_)))
-        ));
+        let error = save_world(&failing, &path).unwrap_err();
+        assert!(
+            matches!(&error, StorageError::World(WorldError::ComponentData(_))),
+            "unexpected save error: {error}"
+        );
         assert_eq!(fs::read(&path).unwrap(), previous_bytes);
         let _ = fs::remove_file(path);
     }
