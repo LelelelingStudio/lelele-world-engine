@@ -309,6 +309,7 @@ impl World {
         let mut rows = self
             .runtime
             .query_mut::<(HecsEntity, &mut A, &B)>()
+            .into_iter()
             .map(|(internal, component_a, component_b)| {
                 let external = *reverse
                     .get(&internal)
