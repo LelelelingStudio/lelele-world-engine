@@ -1,71 +1,73 @@
 # Contributing
 
-Before proposing a new subsystem, abstraction, crate, or dependency, read [Project Principles](docs/PROJECT_PRINCIPLES.md). Prefer a small reproducible issue and a tested vertical slice over broad speculative architecture. to Lelele World Engine
+Thank you for considering a contribution to Lelele World Engine.
 
-Thank you for considering a contribution.
+Before proposing a new subsystem, abstraction, crate, or dependency, read [Project Principles](docs/PROJECT_PRINCIPLES.md). Prefer a small reproducible issue and a tested vertical slice over broad speculative architecture.
 
-> **Project status:** LWE is currently in the architecture and product-design stage. Documentation and design review are the most useful contribution types today. The implementation language, final license, and build/test workflow have not yet been selected.
+## 1. Current project status
 
-## 1. Before starting
+LWE is an early experimental Rust workspace. It has a small runtime baseline, but it is not a stable SDK or production-ready engine. The current implementation status is documented in [Stage A Runtime Status](docs/STAGE_A_RUNTIME_STATUS.md).
 
-- Read the [README](README.md), [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md), and [Glossary](docs/GLOSSARY.md).
-- Check existing documentation and open issues/discussions for related work.
-- For substantial architecture changes, discuss the proposal before preparing a large patch.
-- Do not assume a proposed subsystem or API is implemented.
+Useful contributions include:
+- Reproducible bug reports.
+- Tests for existing behavior and failure cases.
+- Small implementation changes that advance Stage A.
+- Documentation corrections based on actual code.
+- Dependency/library comparisons backed by a representative workload.
 
-## 2. Contributions currently welcome
+## 2. Before starting
 
-- Fix factual errors, broken links, contradictions, and unclear explanations.
-- Improve Chinese/English terminology consistency.
-- Add missing requirements, test cases, diagrams described in text, or failure scenarios.
-- Review architecture boundaries and identify measurable risks.
-- Improve the MVP acceptance criteria without expanding the MVP indiscriminately.
+- Read the [README](README.md), [Project Principles](docs/PROJECT_PRINCIPLES.md), [MVP Product Definition](docs/MVP_PRODUCT_DEFINITION.md), and [Glossary](docs/GLOSSARY.md).
+- Check existing code, documentation, issues, and recent commits.
+- For a substantial change, explain the problem and proposed smallest solution before adding a new abstraction.
+- Do not assume a planned subsystem, public API, or directory structure has already been approved for implementation.
 
-Code contributions may be proposed, but cannot be reliably built or tested until the project publishes a selected toolchain and implementation workflow. Ask for alignment before investing in code that depends on undecided architecture.
+## 3. Development checks
 
-## 3. Documentation standards
+Run the relevant checks from the repository root:
 
-- Use English for canonical filenames, identifiers, and primary technical terms; add Simplified Chinese explanations where useful.
-- Prefer plain language and define an abbreviation on first use.
-- Separate confirmed direction, proposal, open question, and implemented behavior.
-- Do not describe an unimplemented feature as available.
-- Include rationale, ownership boundaries, failure behavior, and compatibility implications for architectural proposals.
-- Do not add arbitrary performance numbers. Provide a reproducible test method and label results with device/build details.
-- Preserve existing decisions and explain superseding changes rather than silently erasing important history.
+```sh
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
 
-## 4. Change process
+For runtime changes, also run the CLI example where relevant:
 
-For a contribution:
-1. Open or identify an issue/discussion for non-trivial changes.
-2. Keep the change focused and explain the problem it solves.
-3. Update related documents and glossary entries together.
-4. Include tests or validation steps when code exists.
-5. Describe behavior changes, compatibility impact, and unresolved questions.
-6. Submit a pull request against the default branch when external collaboration is enabled.
+```sh
+cargo run -p lwe-cli
+```
 
-Small typo or documentation corrections may be handled with a focused change. Large architecture, persistence, security, licensing, or compatibility changes require explicit maintainer review.
+Report the exact commands and results. If a check cannot be run, say so explicitly.
 
-## 5. Pull request checklist
+## 4. Change expectations
 
-- [ ] The change has a clear purpose and bounded scope.
-- [ ] Related docs and glossary entries are updated.
-- [ ] Proposed and implemented behavior are clearly distinguished.
-- [ ] No unverified performance or compatibility guarantees were added.
-- [ ] Tests or manual validation are described where applicable.
-- [ ] License and third-party attribution implications are disclosed.
-- [ ] No secrets, private data, or unrelated generated files are included.
+A contribution should:
+- Solve a specific problem with the smallest reasonable change.
+- Preserve authoritative data and fail safely on invalid input.
+- Include tests for normal behavior and relevant failure paths.
+- Avoid unnecessary dependencies and broad refactors.
+- Keep public interfaces provisional until explicitly stabilized.
+- Update documentation when behavior changes.
+- Avoid unsupported performance, compatibility, or platform claims.
 
-## 6. License and contribution terms
+## 5. Evidence and status language
 
-The repository's final software license and contribution terms have not yet been selected. Until those are published, do not assume that a particular open-source license applies to all files or that a contribution can be relicensed automatically.
+Use precise terms:
+- **Implemented:** code exists in the default branch.
+- **Tested:** tests exercise the behavior.
+- **CI-verified:** relevant CI checks completed successfully on the stated commit and target.
+- **Measured:** reproducible measurements include workload and environment.
+- **Proposed / Deferred / Open:** not implemented or not currently committed.
 
-Before accepting substantial third-party code contributions or publishing a release, maintainers must select and publish a license policy, preserve third-party notices, and clarify the terms under which contributions are accepted.
+A generated implementation or successful compile alone is not evidence that a feature is complete. A CI job that was skipped or failed before checks ran is not a CI pass.
 
-## 7. Community expectations and security
+## 6. Dependencies and licensing
 
-Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Do not disclose security vulnerabilities, credentials, private data, or exploit details in public issues. Follow the [Security Policy](SECURITY.md) for responsible reporting.
+Review a dependency's maintenance status, license, platform support, and resource cost before adding it. Do not copy code or assets without confirming compatible rights. Preserve the repository's Apache-2.0 license and NOTICE unless maintainers explicitly approve a change.
 
+## 7. Scope and review
 
-## Evidence in contributions
+The current implementation priority is the Stage A vertical slice. 3D, advanced simulation domains, AI models, multiplayer, distributed computing, dynamic third-party modules, marketplaces, editors, and distribution services are deferred research topics.
 
-Describe changes using precise status language: implemented, tested, CI-verified, or measured. State what commands were actually run and on which platform. A generated implementation or successful compile alone is not evidence that a feature is complete. Do not claim CI success when a job was skipped or failed before checks ran.
+Changes affecting architecture, save schemas, security, permissions, licensing, or destructive data operations require explicit maintainer review.
