@@ -1,4 +1,7 @@
-use crate::{ComponentEntry, ComponentRegistry, ComponentSchema};
+use crate::{
+    ComponentEntry, ComponentRegistry, ComponentSchema, Event, EventProcessError, EventProcessReport,
+    EventQueue, EventQueueError, EventQueueSnapshot, EventRegistry,
+};
 use hecs::{Entity as HecsEntity, World as HecsWorld};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -24,6 +27,8 @@ pub struct WorldSnapshot {
     pub component_schemas: Vec<ComponentSchema>,
     #[serde(default)]
     pub components: Vec<ComponentEntry>,
+    #[serde(default)]
+    pub event_queue: EventQueueSnapshot,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +48,8 @@ pub enum WorldError {
     DuplicateComponent { entity: EntityId, schema_id: String },
     MissingComponent { entity: EntityId, schema_id: String },
     ComponentData(String),
+    EventPayload(String),
+    EventQueue(EventQueueError),
 }
 
 impl std::fmt::Display for WorldError {
@@ -87,6 +94,8 @@ impl std::fmt::Display for WorldError {
                 write!(f, "entity {} does not have component {schema_id}", entity.0)
             }
             Self::ComponentData(message) => write!(f, "invalid component data: {message}"),
+            Self::EventPayload(message) => write!(f, "invalid event payload: {message}"),
+            Self::EventQueue(error) => write!(f, "invalid event queue: {error}"),
         }
     }
 }
@@ -101,6 +110,7 @@ pub struct World {
     external_ids: HashMap<HecsEntity, EntityId>,
     runtime: HecsWorld,
     registry: ComponentRegistry,
+    event_queue: EventQueue,
     lifecycle: Lifecycle,
 }
 
@@ -125,6 +135,7 @@ impl World {
             external_ids: HashMap::new(),
             runtime: HecsWorld::new(),
             registry: ComponentRegistry::default(),
+            event_queue: EventQueue::default(),
             lifecycle: Lifecycle::Created,
         }
     }
@@ -186,6 +197,59 @@ impl World {
             .checked_add(ticks)
             .ok_or(WorldError::TickOverflow)?;
         Ok(())
+    }
+
+    /// Advance one tick at a time and process due events with a bounded per-tick budget.
+    pub fn advance_with_events(
+        &mut self,
+        ticks: u64,
+        registry: &mut EventRegistry,
+        max_events_per_tick: usize,
+    ) -> Result<Vec<EventProcessReport>, EventProcessError> {
+        if max_events_per_tick == 0 {
+            return Err(EventProcessError::InvalidBudget);
+        }
+        self.ensure_running().map_err(EventProcessError::World)?;
+        let mut reports = Vec::new();
+        for _ in 0..ticks {
+            self.tick = self
+                .tick
+                .checked_add(1)
+                .ok_or(EventProcessError::World(WorldError::TickOverflow))?;
+            reports.push(registry.process_due(self, max_events_per_tick)?);
+        }
+        Ok(reports)
+    }
+
+    /// Schedule a versioned event for a logical tick.
+    pub fn schedule_event<T: Serialize>(
+        &mut self,
+        tick: u64,
+        priority: i32,
+        event_type: impl Into<String>,
+        schema_version: u32,
+        payload: &T,
+    ) -> Result<u64, WorldError> {
+        self.ensure_component_mutable("schedule_event")?;
+        self.event_queue
+            .schedule(tick, priority, event_type, schema_version, payload)
+            .map_err(WorldError::EventQueue)
+    }
+
+    pub fn pending_event_count(&self) -> usize {
+        self.event_queue.len()
+    }
+
+    pub(crate) fn pop_next_due_event(&mut self) -> Option<Event> {
+        self.event_queue.pop_next_due(self.tick)
+    }
+
+    pub(crate) fn has_due_event(&self) -> bool {
+        self.event_queue.has_due(self.tick)
+    }
+
+    pub(crate) fn requeue_event(&mut self, event: Event) {
+        self.event_queue.requeue(event);
     }
 
     pub fn create_entity(&mut self) -> Result<EntityId, WorldError> {
@@ -381,6 +445,7 @@ impl World {
             entities: self.entities.keys().copied().collect(),
             component_schemas: self.registry.schemas().collect(),
             components,
+            event_queue: self.event_queue.snapshot(),
         })
     }
 
@@ -416,8 +481,11 @@ impl World {
             }
         }
 
+        let event_queue = EventQueue::from_snapshot(snapshot.event_queue)
+            .map_err(WorldError::EventQueue)?;
         let mut world = Self::new(snapshot.seed);
         world.tick = snapshot.tick;
+        world.event_queue = event_queue;
         world.next_entity_id = snapshot.next_entity_id;
         world.registry = registry.clone();
         world.lifecycle = Lifecycle::Paused;
