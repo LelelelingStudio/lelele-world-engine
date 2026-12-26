@@ -88,6 +88,18 @@ impl EventQueue {
         Ok(sequence)
     }
 
+    pub fn cancel(&mut self, sequence: u64) -> bool {
+        let Some(index) = self
+            .events
+            .iter()
+            .position(|event| event.sequence == sequence)
+        else {
+            return false;
+        };
+        self.events.remove(index);
+        true
+    }
+
     pub fn len(&self) -> usize {
         self.events.len()
     }
