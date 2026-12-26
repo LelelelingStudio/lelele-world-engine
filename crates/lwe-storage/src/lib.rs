@@ -134,8 +134,7 @@ mod tests {
     use std::{
         path::PathBuf,
         sync::{
-            atomic::{AtomicU64, AtomicUsize, Ordering},
-            Arc,
+            atomic::{AtomicU64, Ordering},
         },
     };
 
@@ -156,30 +155,25 @@ mod tests {
     }
 
     #[derive(Clone)]
-    struct FailsOnSecondSerialize(Arc<AtomicUsize>);
+    struct AlwaysFailsSerialize;
 
-    impl Serialize for FailsOnSecondSerialize {
-        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    impl Serialize for AlwaysFailsSerialize {
+        fn serialize<S>(&self, _serializer: S) -> Result<S::Ok, S::Error>
         where
             S: Serializer,
         {
-            if self.0.fetch_add(1, Ordering::SeqCst) == 0 {
-                serializer.serialize_u8(1)
-            } else {
-                Err(<S::Error as serde::ser::Error>::custom(
-                    "intentional test serialization failure",
-                ))
-            }
+            Err(<S::Error as serde::ser::Error>::custom(
+                "intentional test serialization failure",
+            ))
         }
     }
 
-    impl<'de> Deserialize<'de> for FailsOnSecondSerialize {
-        fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    impl<'de> Deserialize<'de> for AlwaysFailsSerialize {
+        fn deserialize<D>(_deserializer: D) -> Result<Self, D::Error>
         where
             D: serde::Deserializer<'de>,
         {
-            let _ = u8::deserialize(deserializer)?;
-            Ok(Self(Arc::new(AtomicUsize::new(0))))
+            Ok(Self)
         }
     }
 
@@ -291,11 +285,11 @@ mod tests {
 
         let mut failing = World::new(56);
         failing
-            .register_component_schema::<FailsOnSecondSerialize>("example.flaky", 1)
+            .register_component_schema::<AlwaysFailsSerialize>("example.flaky", 1)
             .unwrap();
         failing.start().unwrap();
         let entity = failing.create_entity().unwrap();
-        let component = FailsOnSecondSerialize(Arc::new(AtomicUsize::new(0)));
+        let component = AlwaysFailsSerialize;
         failing
             .attach_component(entity, "example.flaky", &component)
             .unwrap();
