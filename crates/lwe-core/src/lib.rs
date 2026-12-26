@@ -54,8 +54,12 @@ mod tests {
     #[test]
     fn component_schema_attach_read_update_remove_and_query() {
         let mut world = World::new(11);
-        world.register_component_schema("example.position", 1).unwrap();
-        world.register_component_schema("example.health", 1).unwrap();
+        world
+            .register_component_schema("example.position", 1)
+            .unwrap();
+        world
+            .register_component_schema("example.health", 1)
+            .unwrap();
         world.start().unwrap();
 
         let first = world.create_entity().unwrap();
@@ -98,23 +102,23 @@ mod tests {
     fn component_operations_reject_invalid_targets_and_schema_changes() {
         let mut world = World::new(12);
         assert!(world.register_component_schema("", 1).is_err());
-        assert!(world.register_component_schema("example.position", 0).is_err());
+        assert!(world
+            .register_component_schema("example.position", 0)
+            .is_err());
         world
             .register_component_schema("example.position", 1)
             .unwrap();
-        assert!(world.register_component_schema("example.position", 2).is_err());
+        assert!(world
+            .register_component_schema("example.position", 2)
+            .is_err());
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
-        assert!(
-            world
-                .attach_component(entity, "missing.schema", &Position { x: 0, y: 0 })
-                .is_err()
-        );
-        assert!(
-            world
-                .attach_component(EntityId(999), "example.position", &Position { x: 0, y: 0 })
-                .is_err()
-        );
+        assert!(world
+            .attach_component(entity, "missing.schema", &Position { x: 0, y: 0 })
+            .is_err());
+        assert!(world
+            .attach_component(EntityId(999), "example.position", &Position { x: 0, y: 0 })
+            .is_err());
         world
             .attach_component(entity, "example.position", &Position { x: 0, y: 0 })
             .unwrap();
