@@ -1,5 +1,7 @@
 # Runtime and Module Architecture
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 This document records the planned runtime composition and communication contracts. These are design decisions, not implemented guarantees.
 
 ## 1. Logical layers
