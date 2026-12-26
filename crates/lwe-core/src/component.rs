@@ -115,6 +115,10 @@ impl ComponentRegistry {
         Ok(registration)
     }
 
+    pub(crate) fn contains_schema(&self, id: &str) -> bool {
+        self.by_id.contains_key(id)
+    }
+
     pub(crate) fn registration_by_id(
         &self,
         id: &str,
