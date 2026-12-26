@@ -33,7 +33,7 @@ A successful compile or isolated demo is not Stage A completion.
 ## Phase 2 — Simple system execution
 
 - [x] Implement a sequential system/query pass with explicit order and registration sequence.
-- [x] Declare required read/write component schemas and validate declarations against the world registry. These are metadata, not enforced access guards yet.
+- [x] Declare required read/write component schemas, validate them against the world registry, and enforce access through restricted SystemContext methods.
 - [x] Define stable behavior where ordering matters: systems run by order then registration sequence; typed query iteration uses ascending external entity ID.
 - [x] Test independent world instances, owned-read mutation boundaries, schema validation, and failure-stop behavior.
 
