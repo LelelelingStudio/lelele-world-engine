@@ -269,7 +269,11 @@ mod tests {
             .attach_component(first_entity, "example.position", &Position { x: 1, y: 2 })
             .unwrap();
         second_world
-            .attach_component(second_entity, "example.position", &Position { x: 20, y: 30 })
+            .attach_component(
+                second_entity,
+                "example.position",
+                &Position { x: 20, y: 30 },
+            )
             .unwrap();
 
         first_world
