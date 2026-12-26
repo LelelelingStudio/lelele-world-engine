@@ -22,13 +22,13 @@ A successful compile or isolated demo is not Stage A completion.
 
 ## Phase 1 — Component data contract
 
-- [ ] Define the smallest useful component schema identity and version.
-- [ ] Define ownership and mutation rules; avoid unrestricted mutable references escaping the world.
-- [ ] Implement attach, read, update, remove, and query operations.
-- [ ] Add validation and failure-path tests.
+- [x] Define the smallest useful component schema identity and version (prototype: stable string ID plus positive version).
+- [x] Define ownership and mutation rules (owned reads; mutations pass through World methods).
+- [x] Implement attach, read, update, remove, and query operations (prototype implementation on `feat/component-data-contract`).
+- [x] Add initial validation and failure-path tests (compiler/CI verification still pending).
 - [ ] Compare a mature ECS crate with a small internal prototype using one representative workload before choosing a permanent dependency.
 
-**Exit gate:** a test world can store and query a small set of typed components through a documented Core-owned boundary.
+**Exit gate:** pending. The implementation must pass formatting, Clippy, tests, and the ECS comparison before Phase 1 is accepted.
 
 ## Phase 2 — Simple system execution
 
