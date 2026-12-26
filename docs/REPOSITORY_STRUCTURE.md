@@ -1,146 +1,76 @@
 # Repository and Workspace Structure
 
-> **Status:** the initial workspace exists. This document distinguishes current files from possible future organization; do not create empty crates or directories just to match a diagram.
+> **Status:** the initial workspace exists. This document records the committed layout and cautious growth rules. Do not create empty crates or directories to match a future diagram.
 
-## 1. Design rules
-
-- Keep the first workspace small; split crates only when a boundary improves testing, ownership, or reuse.
-- Keep simulation authority inside the Core. CLI, future UI, and presentation code are consumers.
-- Keep storage implementation behind a narrow interface.
-- Keep the first built-in module registry simple; do not build a dynamic plugin loader.
-- Keep test fixtures and benchmark workloads separate from production runtime code.
-- Use stable English names for paths, crate names, public identifiers, and serialized keys where practical.
-
-## 2. Current repository and possible growth
+## 1. Current repository layout
 
 ```text
 lelele-world-engine/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── Cargo.toml
 ├── Cargo.lock
 ├── rust-toolchain.toml
-├── rustfmt.toml
-├── clippy.toml
 ├── README.md
 ├── CONTRIBUTING.md
-├── LICENSE                 # add only after license decision
-├── docs/
-│   ├── ...
-│   ├── TECHNICAL_BASELINE.md
-│   ├── REPOSITORY_STRUCTURE.md
-│   ├── STAGE_A_IMPLEMENTATION_PLAN.md
-│   ├── CORE_DATA_CONTRACTS.md
-│   └── TESTING_AND_QUALITY.md
+├── LICENSE
+├── NOTICE
 ├── crates/
 │   ├── lwe-core/
 │   │   ├── Cargo.toml
 │   │   └── src/
 │   │       ├── lib.rs
-│   │       ├── world/
-│   │       ├── entity/
-│   │       ├── component/
-│   │       ├── system/
-│   │       ├── time/
-│   │       ├── event/
-│   │       ├── module_registry/
-│   │       └── diagnostics/
+│   │       ├── world.rs
+│   │       └── event.rs
 │   ├── lwe-storage/
 │   │   ├── Cargo.toml
-│   │   └── src/
-│   │       ├── lib.rs
-│   │       ├── format/
-│   │       ├── save/
-│   │       ├── load/
-│   │       ├── validation/
-│   │       └── recovery/
-│   ├── lwe-testkit/
-│   │   ├── Cargo.toml
-│   │   └── src/
-│   │       ├── lib.rs
-│   │       ├── fixtures/
-│   │       └── scenarios/
+│   │   └── src/lib.rs
 │   └── lwe-cli/
 │       ├── Cargo.toml
-│       └── src/
-│           └── main.rs
-├── examples/
-│   └── minimal-world/
-├── tests/
-│   ├── world_lifecycle.rs
-│   ├── entity_component.rs
-│   ├── time_and_events.rs
-│   ├── save_load.rs
-│   └── module_validation.rs
-├── benches/
-│   ├── entity_iteration.rs
-│   ├── component_query.rs
-│   └── save_load.rs
-└── .github/
-    └── workflows/
-        └── ci.yml
+│       └── src/main.rs
+└── docs/
+    └── project and technical documentation
 ```
 
-The committed workspace currently contains `lwe-core`, `lwe-storage`, and `lwe-cli`. A testkit crate, examples, benches, and deeper module directories are not present yet. Add them only when code and tests need them.
+This is the actual initial workspace layout, not the intended final structure.
 
-## 3. Initial crate responsibilities
+## 2. Current crate responsibilities
 
 ### `lwe-core`
-Owns world lifecycle, stable entity IDs, component/system contracts, logical time, event ordering, built-in module descriptors, and structured runtime errors. It must not depend on a renderer, CLI, network service, or concrete disk format.
+
+Contains the initial world lifecycle, entity ID allocation, logical tick, and in-memory event primitives. Its public API is experimental.
 
 ### `lwe-storage`
-Owns save envelope encoding/decoding, validation, atomic write strategy, backup/recovery behavior, and migration entry points. It consumes a documented world snapshot/export interface; it does not directly mutate live world state while loading.
 
-### Future `lwe-testkit` (not present)
-
-Add this only if shared fixtures or scenario helpers are genuinely reused.
-
-### `lwe-testkit`
-Owns reusable test fixtures, deterministic seeds, scenario builders, assertions, and small benchmark datasets. It must not become a runtime dependency of shipped applications.
+Contains the initial versioned JSON save envelope and load validation. The format is not stable, and recovery guarantees still need testing.
 
 ### `lwe-cli`
-Provides a minimal way to run the demonstration scenario, inspect status, save/load, and emit diagnostics. It is a development harness, not a full launcher or editor.
 
-## 4. What stays together initially
+Runs a minimal developer demonstration. It is not a production launcher or editor.
 
-Do not create a separate crate for every planned Engine. The following remain logical modules inside `lwe-core` until there is a concrete reason to split them:
-- Execution/scheduling.
-- Memory budgets and cache accounting.
-- Communication contracts.
-- Module lifecycle and capabilities.
-- Diagnostics.
-- Configuration.
+## 3. Growth rules
 
-Likewise, do not create separate crates for every domain system before at least one real consumer demonstrates a reusable boundary.
+Do not split a crate or add a framework because a design document gives it a name. Add a boundary only when it provides a demonstrated benefit, such as independent testing, a genuinely separate dependency/platform implementation, reuse by multiple consumers, a security boundary, or a substantial reduction in maintenance complexity.
 
-## 5. Dependency direction
+A future testkit crate, examples, integration-test directories, and benchmarks may be added when actual tests and workloads require them. Do not create empty placeholders.
 
-Allowed initial direction:
+## 4. Dependency direction
+
+Keep the initial dependency graph simple:
 
 ```text
-lwe-cli ───────┬──> lwe-core
-               └──> lwe-storage
-lwe-storage ───────> lwe-core (snapshot/export contracts only)
-lwe-testkit ───────> lwe-core + lwe-storage (test/dev use)
-examples/tests ────> public crate APIs
+lwe-cli ──────> lwe-core
+   └──────────> lwe-storage
+lwe-storage ──> lwe-core (snapshot/export contracts only)
 ```
 
-Core must not depend on CLI, testkit, examples, renderer, or storage implementation. Avoid cyclic crate dependencies. If a future shared type crate becomes necessary, extract it only after the API shape is stable.
+Avoid cyclic dependencies. Core must not depend on the CLI, renderer, test harness, network service, or concrete storage implementation.
 
-## 6. Naming and public API
+## 5. Public API and naming
 
-- Crate names use `lwe-` prefix.
+- Crate names use the `lwe-` prefix.
 - Rust modules and files use `snake_case`.
 - Public types use `UpperCamelCase`; functions and methods use `snake_case`.
 - Keep internal types private unless another crate genuinely needs them.
-- Do not promise a stable public API during Stage A.
-- Avoid exposing third-party crate types in long-lived LWE public interfaces.
-
-## 7. Growth triggers
-
-Split a module into a crate only when at least one is true:
-- It needs an independent dependency set or platform implementation.
-- It has a clear ownership boundary and can be tested independently.
-- It is reused by more than one application or target.
-- It materially reduces compile time or review complexity.
-- It needs a separate security or capability boundary.
-
-A diagram or planned Engine name alone is not sufficient reason to create a crate.
+- Do not promise a stable public API during the experimental Stage A.
