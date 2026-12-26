@@ -23,7 +23,7 @@ The default branch contains a Rust 2021 Cargo workspace with `lwe-core`, `lwe-st
 | Module baseline | Built-in module descriptors and dependency validation | Validate contracts without dynamic code loading |
 | UI | None required in Core; CLI/test harness first | Keep runtime headless and UI-independent |
 | AI | Not required | Simulation must work without a model or network |
-| License | Open-source intent; final license remains unresolved | Do not copy a license decision from another project |
+| License | Apache-2.0 for the current repository and releases | Preserve existing grants; any future change requires a separate decision and contributor-rights review |
 
 ## 2. Rust validation gate
 
@@ -116,8 +116,8 @@ Write to a temporary file, flush it, validate the completed output, then atomica
 - Network protocol, multiplayer, distributed workers/storage.
 - Renderer, graphics API, audio, and full editor.
 - Browser build and browser persistence guarantees.
-- Final open-source license.
+- Any future license change for new releases; current repository license is Apache-2.0.
 
 ## 9. Acceptance of this baseline
 
-The baseline is ready to guide Stage A when the Rust spike passes, dependency review is recorded, the selected ECS prototype meets the acceptance workload, and save/load failure tests prove that the last known-good save is preserved.
+This baseline should be revisited using implementation evidence: successful local/CI checks, dependency review, a representative ECS comparison, and save/load failure tests that preserve the last known-good save.
