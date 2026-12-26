@@ -34,3 +34,5 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Run tests
         run: cargo test --workspace
+      - name: Run ECS comparison (diagnostic only)
+        run: cargo run --release -p lwe-core --example ecs_comparison
