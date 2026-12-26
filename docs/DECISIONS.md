@@ -165,7 +165,7 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 ## Open implementation decisions
 
 1. Final Rust toolchain/MSRV and dependency set after the validation spike.
-2. Final open-source license for new LWE code.
+2. Whether a future license change is justified for new releases; the current repository and releases remain Apache-2.0.
 3. Exact time/calendar model, tick semantics, and deterministic replay requirements.
 4. ECS storage layout and query implementation.
 5. Module manifest, package format, dependency resolver, and sandbox.
