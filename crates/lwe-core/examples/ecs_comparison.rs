@@ -27,10 +27,8 @@ fn measure_prototype() -> Result<(Duration, Duration, i64), Box<dyn std::error::
     world.start()?;
 
     let setup_start = Instant::now();
-    let mut first_entity = None;
     for _ in 0..ENTITY_COUNT {
         let entity = world.create_entity()?;
-        first_entity.get_or_insert(entity);
         world.attach_component(entity, POSITION_SCHEMA, &Position { x: 0, y: 0 })?;
         world.attach_component(entity, VELOCITY_SCHEMA, &Velocity { x: 1, y: 2 })?;
     }
@@ -53,25 +51,25 @@ fn measure_prototype() -> Result<(Duration, Duration, i64), Box<dyn std::error::
     }
     let update_time = update_start.elapsed();
 
-    let first_entity = first_entity.expect("benchmark creates at least one entity");
-    let position: Position = world
-        .get_component(first_entity, POSITION_SCHEMA)?
-        .expect("position component exists");
-    let expected = UPDATE_PASSES as i64;
-    assert_eq!(position.x, expected);
-    assert_eq!(position.y, expected * 2);
+    let mut checksum = 0;
+    for entity in world.entities_with_component(POSITION_SCHEMA)? {
+        let position: Position = world
+            .get_component(entity, POSITION_SCHEMA)?
+            .expect("position component exists");
+        checksum += position.x;
+    }
+    let expected_checksum = ENTITY_COUNT as i64 * UPDATE_PASSES as i64;
+    assert_eq!(checksum, expected_checksum);
 
-    Ok((setup_time, update_time, position.x))
+    Ok((setup_time, update_time, checksum))
 }
 
 fn measure_hecs() -> (Duration, Duration, i64) {
     let mut world = HecsWorld::new();
 
     let setup_start = Instant::now();
-    let mut first_entity = None;
     for _ in 0..ENTITY_COUNT {
-        let entity = world.spawn((Position { x: 0, y: 0 }, Velocity { x: 1, y: 2 }));
-        first_entity.get_or_insert(entity);
+        world.spawn((Position { x: 0, y: 0 }, Velocity { x: 1, y: 2 }));
     }
     let setup_time = setup_start.elapsed();
 
@@ -84,15 +82,15 @@ fn measure_hecs() -> (Duration, Duration, i64) {
     }
     let update_time = update_start.elapsed();
 
-    let first_entity = first_entity.expect("benchmark creates at least one entity");
-    let position = world
-        .get::<&Position>(first_entity)
-        .expect("position component exists");
-    let expected = UPDATE_PASSES as i64;
-    assert_eq!(position.x, expected);
-    assert_eq!(position.y, expected * 2);
+    let checksum = world
+        .query::<&Position>()
+        .iter()
+        .map(|position| position.x)
+        .sum::<i64>();
+    let expected_checksum = ENTITY_COUNT as i64 * UPDATE_PASSES as i64;
+    assert_eq!(checksum, expected_checksum);
 
-    (setup_time, update_time, position.x)
+    (setup_time, update_time, checksum)
 }
 
 fn print_result(name: &str, setup: Duration, update: Duration) {
@@ -119,6 +117,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         prototype_update,
     );
     print_result("hecs typed ECS", hecs_setup, hecs_update);
-    println!("Both implementations produced the same final component value: {prototype_value}");
+    println!("Both implementations produced the same checksum: {prototype_value}");
     Ok(())
 }
