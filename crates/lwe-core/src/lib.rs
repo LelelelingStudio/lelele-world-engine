@@ -122,16 +122,12 @@ mod tests {
         world
             .attach_component(entity, "example.position", &Position { x: 0, y: 0 })
             .unwrap();
-        assert!(
-            world
-                .attach_component(entity, "example.position", &Position { x: 1, y: 1 })
-                .is_err()
-        );
-        assert!(
-            world
-                .update_component(EntityId(999), "example.position", &Position { x: 1, y: 1 })
-                .is_err()
-        );
+        assert!(world
+            .attach_component(entity, "example.position", &Position { x: 1, y: 1 })
+            .is_err());
+        assert!(world
+            .update_component(EntityId(999), "example.position", &Position { x: 1, y: 1 })
+            .is_err());
     }
 
     #[test]
