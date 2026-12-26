@@ -37,6 +37,7 @@ pub enum WorldError {
     SchemaVersionConflict(String),
     ComponentTypeMismatch(String),
     ComponentTypeAlreadyRegistered(String),
+    InvalidComponentQuery,
     UnknownSchema(String),
     UnknownEntity(EntityId),
     DuplicateComponent { entity: EntityId, schema_id: String },
@@ -70,6 +71,9 @@ impl std::fmt::Display for WorldError {
             }
             Self::ComponentTypeAlreadyRegistered(id) => {
                 write!(f, "component type is already registered as: {id}")
+            }
+            Self::InvalidComponentQuery => {
+                write!(f, "component query cannot borrow the same type mutably and immutably")
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
@@ -274,6 +278,47 @@ impl World {
     pub fn entities_with_component(&self, schema_id: &str) -> Result<Vec<EntityId>, WorldError> {
         self.registry
             .query_entities(schema_id, &self.runtime, &self.external_ids)
+    }
+
+    /// Iterate matching entities in stable external-ID order while mutating one component.
+    ///
+    /// This is the preferred hot-path API for simulation systems: it avoids per-entity
+    /// serialization, cloning, and repeated entity lookups.
+    pub fn for_each2_mut<A, B, F>(
+        &mut self,
+        schema_a: &str,
+        schema_b: &str,
+        mut operation: F,
+    ) -> Result<(), WorldError>
+    where
+        A: hecs::Component + Serialize + DeserializeOwned + Clone,
+        B: hecs::Component + Serialize + DeserializeOwned + Clone,
+        F: FnMut(EntityId, &mut A, &B),
+    {
+        self.ensure_component_mutable("for_each2_mut")?;
+        self.registry.registration::<A>(schema_a)?;
+        self.registry.registration::<B>(schema_b)?;
+        if std::any::TypeId::of::<A>() == std::any::TypeId::of::<B>() {
+            return Err(WorldError::InvalidComponentQuery);
+        }
+
+        let reverse = &self.external_ids;
+        let mut rows = self
+            .runtime
+            .query_mut::<(HecsEntity, &mut A, &B)>()
+            .map(|(internal, component_a, component_b)| {
+                let external = *reverse
+                    .get(&internal)
+                    .expect("every live runtime entity has an external ID");
+                (external, component_a, component_b)
+            })
+            .collect::<Vec<_>>();
+        rows.sort_unstable_by_key(|(entity, _, _)| *entity);
+
+        for (entity, component_a, component_b) in rows {
+            operation(entity, component_a, component_b);
+        }
+        Ok(())
     }
 
     pub fn component_count(&self) -> usize {
