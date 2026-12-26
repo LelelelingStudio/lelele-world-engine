@@ -1,6 +1,6 @@
 # Testing and Quality Strategy
 
-> Status: proposed Stage A quality baseline. Test tooling and thresholds will be finalized after the Rust spike; the quality gates below are intended requirements, not current CI capabilities.
+> **Status:** quality policy for the experimental workspace. Configured CI checks have not yet completed successfully on the current main commit; see [Stage A Runtime Status](STAGE_A_RUNTIME_STATUS.md).
 
 ## 1. Quality priorities
 
