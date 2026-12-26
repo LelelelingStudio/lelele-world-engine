@@ -13,9 +13,22 @@
 - Minimal CLI demonstration.
 - GitHub Actions workflow configured for formatting, Clippy, and tests.
 
+## Component data contract — implementation in progress
+
+A first implementation is present on the `feat/component-data-contract` branch, but it has not yet passed Rust formatting, Clippy, or tests in CI. It currently includes:
+
+- Stable string schema IDs with positive versions and conflicting-version rejection.
+- Entity-owned JSON component values behind World methods.
+- Attach, owned read, replace/update, remove, and component-presence query operations.
+- Validation for unknown entities/schemas, duplicate attachment, and malformed snapshots.
+- Component schema and values included in WorldSnapshot; new snapshot fields default when reading earlier development snapshots.
+- Component mutation is limited to running or paused worlds.
+
+This is an initial internal prototype, not a stable public API or a final ECS choice. A comparison with a mature ECS library remains required before making a long-term storage decision.
+
 ## Not yet implemented or not yet verified
 
-- Component schema registry and component storage/query API.
+- Component data implementation has not yet been verified by compiler, formatter, Clippy, or tests.
 - System scheduling and execution.
 - Integration between world ticks and event processing.
 - Event queue persistence.
