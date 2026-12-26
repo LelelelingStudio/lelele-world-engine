@@ -45,21 +45,34 @@ pub enum WorldError {
 impl std::fmt::Display for WorldError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::InvalidLifecycle(op) => write!(f, "operation not allowed in current world state: {op}"),
+            Self::InvalidLifecycle(op) => {
+                write!(f, "operation not allowed in current world state: {op}")
+            }
             Self::TickOverflow => write!(f, "logical tick counter overflow"),
             Self::EntityIdExhausted => write!(f, "entity identifier space exhausted"),
-            Self::InvalidSnapshot => write!(f, "snapshot contains invalid world or component state"),
+            Self::InvalidSnapshot => {
+                write!(f, "snapshot contains invalid world or component state")
+            }
             Self::InvalidSchemaId => write!(f, "component schema ID must not be empty"),
-            Self::InvalidSchemaVersion => write!(f, "component schema version must be greater than zero"),
-            Self::SchemaVersionConflict(id) => write!(f, "component schema is already registered with another version: {id}"),
+            Self::InvalidSchemaVersion => {
+                write!(f, "component schema version must be greater than zero")
+            }
+            Self::SchemaVersionConflict(id) => {
+                write!(f, "component schema is already registered with another version: {id}")
+            }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
-            Self::DuplicateComponent { entity, schema_id } => write!(f, "entity {} already has component {schema_id}", entity.0),
-            Self::MissingComponent { entity, schema_id } => write!(f, "entity {} does not have component {schema_id}", entity.0),
+            Self::DuplicateComponent { entity, schema_id } => {
+                write!(f, "entity {} already has component {schema_id}", entity.0)
+            }
+            Self::MissingComponent { entity, schema_id } => {
+                write!(f, "entity {} does not have component {schema_id}", entity.0)
+            }
             Self::ComponentData(message) => write!(f, "invalid component data: {message}"),
         }
     }
 }
+
 impl std::error::Error for WorldError {}
 
 #[derive(Debug, Clone)]
@@ -122,7 +135,10 @@ impl World {
         if self.lifecycle != Lifecycle::Running {
             return Err(WorldError::InvalidLifecycle("advance"));
         }
-        self.tick = self.tick.checked_add(ticks).ok_or(WorldError::TickOverflow)?;
+        self.tick = self
+            .tick
+            .checked_add(ticks)
+            .ok_or(WorldError::TickOverflow)?;
         Ok(())
     }
 
@@ -131,7 +147,10 @@ impl World {
             return Err(WorldError::InvalidLifecycle("create_entity"));
         }
         let id = EntityId(self.next_entity_id);
-        self.next_entity_id = self.next_entity_id.checked_add(1).ok_or(WorldError::EntityIdExhausted)?;
+        self.next_entity_id = self
+            .next_entity_id
+            .checked_add(1)
+            .ok_or(WorldError::EntityIdExhausted)?;
         self.entities.insert(id);
         Ok(id)
     }
@@ -169,7 +188,11 @@ impl World {
     ) -> Result<(), WorldError> {
         self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("attach_component")?;
-        if self.components.get(&entity).is_some_and(|items| items.contains_key(schema_id)) {
+        if self
+            .components
+            .get(&entity)
+            .is_some_and(|items| items.contains_key(schema_id))
+        {
             return Err(WorldError::DuplicateComponent {
                 entity,
                 schema_id: schema_id.to_owned(),
@@ -177,7 +200,10 @@ impl World {
         }
         let data = serde_json::to_value(value)
             .map_err(|error| WorldError::ComponentData(error.to_string()))?;
-        self.components.entry(entity).or_default().insert(schema_id.to_owned(), data);
+        self.components
+            .entry(entity)
+            .or_default()
+            .insert(schema_id.to_owned(), data);
         Ok(())
     }
 
@@ -188,7 +214,11 @@ impl World {
         schema_id: &str,
     ) -> Result<Option<T>, WorldError> {
         self.ensure_component_target(entity, schema_id)?;
-        let Some(data) = self.components.get(&entity).and_then(|items| items.get(schema_id)) else {
+        let Some(data) = self
+            .components
+            .get(&entity)
+            .and_then(|items| items.get(schema_id))
+        else {
             return Ok(None);
         };
         serde_json::from_value(data.clone())
@@ -205,7 +235,11 @@ impl World {
     ) -> Result<(), WorldError> {
         self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("update_component")?;
-        if !self.components.get(&entity).is_some_and(|items| items.contains_key(schema_id)) {
+        if !self
+            .components
+            .get(&entity)
+            .is_some_and(|items| items.contains_key(schema_id))
+        {
             return Err(WorldError::MissingComponent {
                 entity,
                 schema_id: schema_id.to_owned(),
@@ -213,7 +247,9 @@ impl World {
         }
         let data = serde_json::to_value(value)
             .map_err(|error| WorldError::ComponentData(error.to_string()))?;
-        self.components.get_mut(&entity).expect("component owner checked")
+        self.components
+            .get_mut(&entity)
+            .expect("component owner checked")
             .insert(schema_id.to_owned(), data);
         Ok(())
     }
@@ -226,9 +262,15 @@ impl World {
     ) -> Result<bool, WorldError> {
         self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("remove_component")?;
-        let removed = self.components.get_mut(&entity)
+        let removed = self
+            .components
+            .get_mut(&entity)
             .is_some_and(|items| items.remove(schema_id).is_some());
-        if self.components.get(&entity).is_some_and(BTreeMap::is_empty) {
+        if self
+            .components
+            .get(&entity)
+            .is_some_and(BTreeMap::is_empty)
+        {
             self.components.remove(&entity);
         }
         Ok(removed)
@@ -239,7 +281,9 @@ impl World {
         if !self.component_schemas.contains_key(schema_id) {
             return Err(WorldError::UnknownSchema(schema_id.to_owned()));
         }
-        Ok(self.components.iter()
+        Ok(self
+            .components
+            .iter()
             .filter_map(|(entity, items)| items.contains_key(schema_id).then_some(*entity))
             .collect())
     }
@@ -255,7 +299,11 @@ impl World {
         Ok(())
     }
 
-    fn ensure_component_target(&self, entity: EntityId, schema_id: &str) -> Result<(), WorldError> {
+    fn ensure_component_target(
+        &self,
+        entity: EntityId,
+        schema_id: &str,
+    ) -> Result<(), WorldError> {
         if !self.entities.contains(&entity) {
             return Err(WorldError::UnknownEntity(entity));
         }
@@ -265,22 +313,42 @@ impl World {
         Ok(())
     }
 
-    pub fn tick(&self) -> u64 { self.tick }
-    pub fn seed(&self) -> u64 { self.seed }
-    pub fn entity_count(&self) -> usize { self.entities.len() }
-    pub fn next_entity_id(&self) -> u64 { self.next_entity_id }
+    pub fn tick(&self) -> u64 {
+        self.tick
+    }
+
+    pub fn seed(&self) -> u64 {
+        self.seed
+    }
+
+    pub fn entity_count(&self) -> usize {
+        self.entities.len()
+    }
+
+    pub fn next_entity_id(&self) -> u64 {
+        self.next_entity_id
+    }
 
     pub fn snapshot(&self) -> WorldSnapshot {
-        let component_schemas = self.component_schemas.iter()
-            .map(|(id, version)| ComponentSchema { id: id.clone(), version: *version })
+        let component_schemas = self
+            .component_schemas
+            .iter()
+            .map(|(id, version)| ComponentSchema {
+                id: id.clone(),
+                version: *version,
+            })
             .collect();
-        let components = self.components.iter()
-            .flat_map(|(entity, items)| items.iter().map(move |(schema_id, data)| ComponentEntry {
-                entity: *entity,
-                schema_id: schema_id.clone(),
-                schema_version: self.component_schemas[schema_id],
-                data: data.clone(),
-            }))
+        let components = self
+            .components
+            .iter()
+            .flat_map(|(entity, items)| {
+                items.iter().map(move |(schema_id, data)| ComponentEntry {
+                    entity: *entity,
+                    schema_id: schema_id.clone(),
+                    schema_version: self.component_schemas[schema_id],
+                    data: data.clone(),
+                })
+            })
             .collect();
         WorldSnapshot {
             seed: self.seed,
@@ -296,7 +364,10 @@ impl World {
         let original_len = snapshot.entities.len();
         let entities: BTreeSet<_> = snapshot.entities.into_iter().collect();
         let max_id = entities.iter().next_back().map(|id| id.0).unwrap_or(0);
-        if entities.len() != original_len || snapshot.next_entity_id == 0 || max_id >= snapshot.next_entity_id {
+        if entities.len() != original_len
+            || snapshot.next_entity_id == 0
+            || max_id >= snapshot.next_entity_id
+        {
             return Err(WorldError::InvalidSnapshot);
         }
 
@@ -304,7 +375,9 @@ impl World {
         for schema in snapshot.component_schemas {
             if schema.id.trim().is_empty()
                 || schema.version == 0
-                || component_schemas.insert(schema.id, schema.version).is_some()
+                || component_schemas
+                    .insert(schema.id, schema.version)
+                    .is_some()
             {
                 return Err(WorldError::InvalidSnapshot);
             }
@@ -314,8 +387,11 @@ impl World {
         for component in snapshot.components {
             if !entities.contains(&component.entity)
                 || component_schemas.get(&component.schema_id) != Some(&component.schema_version)
-                || components.entry(component.entity).or_default()
-                    .insert(component.schema_id, component.data).is_some()
+                || components
+                    .entry(component.entity)
+                    .or_default()
+                    .insert(component.schema_id, component.data)
+                    .is_some()
             {
                 return Err(WorldError::InvalidSnapshot);
             }
