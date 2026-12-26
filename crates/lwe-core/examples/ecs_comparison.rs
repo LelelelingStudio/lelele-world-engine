@@ -85,7 +85,9 @@ fn measure_hecs() -> (Duration, Duration, i64) {
     let update_time = update_start.elapsed();
 
     let first_entity = first_entity.expect("benchmark creates at least one entity");
-    let position = world.get::<&Position>(first_entity).expect("position component exists");
+    let position = world
+        .get::<&Position>(first_entity)
+        .expect("position component exists");
     let expected = UPDATE_PASSES as i64;
     assert_eq!(position.x, expected);
     assert_eq!(position.y, expected * 2);
@@ -111,7 +113,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Lelele World Engine — ECS comparison (diagnostic, not a performance claim)");
     println!("Rust benchmark: {ENTITY_COUNT} entities, {UPDATE_PASSES} update passes");
-    print_result("Current JSON/BTreeMap prototype", prototype_setup, prototype_update);
+    print_result(
+        "Current JSON/BTreeMap prototype",
+        prototype_setup,
+        prototype_update,
+    );
     print_result("hecs typed ECS", hecs_setup, hecs_update);
     println!("Both implementations produced the same final component value: {prototype_value}");
     Ok(())
