@@ -242,6 +242,11 @@ impl World {
         self.event_queue.len()
     }
 
+    pub fn cancel_event(&mut self, sequence: u64) -> Result<bool, WorldError> {
+        self.ensure_component_mutable("cancel_event")?;
+        Ok(self.event_queue.cancel(sequence))
+    }
+
     pub(crate) fn pop_next_due_event(&mut self) -> Option<Event> {
         self.event_queue.pop_next_due(self.tick)
     }
