@@ -95,10 +95,7 @@ impl SystemContext<'_> {
         self.world.update_component(entity, schema_id, value)
     }
 
-    pub fn entities_with_component(
-        &self,
-        schema_id: &str,
-    ) -> Result<Vec<EntityId>, WorldError> {
+    pub fn entities_with_component(&self, schema_id: &str) -> Result<Vec<EntityId>, WorldError> {
         self.require_read(schema_id)?;
         self.world.entities_with_component(schema_id)
     }
