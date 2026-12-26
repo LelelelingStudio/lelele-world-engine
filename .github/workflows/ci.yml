@@ -34,5 +34,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Run tests
         run: cargo test --workspace
+      - name: Run end-to-end CLI scenario
+        run: cargo run -p lwe-cli -- "$RUNNER_TEMP/lwe-demo.lwe-save"
       - name: Run ECS comparison (diagnostic only)
         run: cargo run --release -p lwe-core --example ecs_comparison
