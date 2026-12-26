@@ -1,4 +1,6 @@
-# Contributing to Lelele World Engine
+# Contributing
+
+Before proposing a new subsystem, abstraction, crate, or dependency, read [Project Principles](docs/PROJECT_PRINCIPLES.md). Prefer a small reproducible issue and a tested vertical slice over broad speculative architecture. to Lelele World Engine
 
 Thank you for considering a contribution.
 
@@ -62,3 +64,8 @@ Before accepting substantial third-party code contributions or publishing a rele
 ## 7. Community expectations and security
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md). Do not disclose security vulnerabilities, credentials, private data, or exploit details in public issues. Follow the [Security Policy](SECURITY.md) for responsible reporting.
+
+
+## Evidence in contributions
+
+Describe changes using precise status language: implemented, tested, CI-verified, or measured. State what commands were actually run and on which platform. A generated implementation or successful compile alone is not evidence that a feature is complete. Do not claim CI success when a job was skipped or failed before checks ran.
