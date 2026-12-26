@@ -52,8 +52,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
         },
     )?;
-    let system_report = schedule.run(&mut world)?;
-
     let mut event_registry = EventRegistry::new();
     event_registry.register::<PositionShift, _>("example.position.shift", 1, |world, event| {
         let mut position: Position = world
@@ -77,10 +75,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             dy: 2,
         },
     )?;
-    let event_reports = world.advance_with_events(10, &mut event_registry, 100)?;
-    let processed_event_count = event_reports
+    let tick_reports = world.run_ticks(10, &mut schedule, &mut event_registry, 100)?;
+    let system_run_count = tick_reports
         .iter()
-        .map(|report| report.processed_sequences.len())
+        .map(|report| report.executed_systems.len())
+        .sum::<usize>();
+    let processed_event_count = tick_reports
+        .iter()
+        .map(|report| report.processed_event_sequences.len())
         .sum::<usize>();
     save_world(&world, &path)?;
 
@@ -98,11 +100,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             dy: 1,
         },
     )?;
-    let resumed_reports = restored.advance_with_events(1, &mut event_registry, 100)?;
-    let resumed_event_count = resumed_reports
-        .iter()
-        .map(|report| report.processed_sequences.len())
-        .sum::<usize>();
+    let resumed_report = restored.step(&mut schedule, &mut event_registry, 100)?;
+    let resumed_event_count = resumed_report.processed_event_sequences.len();
+    let total_system_run_count = system_run_count + resumed_report.executed_systems.len();
     save_world(&restored, &path)?;
     let position: Position = restored
         .get_component(household, "example.position")?
@@ -115,10 +115,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         restored.tick(),
         restored.entity_count()
     );
-    println!(
-        "Systems executed: {}",
-        system_report.executed_systems.join(", ")
-    );
+    println!("Systems executed: {total_system_run_count} (movement)");
     println!(
         "Events processed: {} (including {} after reload)",
         processed_event_count + resumed_event_count,
