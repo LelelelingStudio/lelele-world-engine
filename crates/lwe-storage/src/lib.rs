@@ -62,18 +62,27 @@ pub fn load_world(path: impl AsRef<Path>) -> Result<World, StorageError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    struct Position { x: i32, y: i32 }
+
     #[test]
     fn round_trip_world() {
         let path = std::env::temp_dir().join(format!("lwe-test-{}.save", std::process::id()));
         let mut world = World::new(123);
+        world.register_component_schema("example.position", 1).unwrap();
         world.start().unwrap();
-        world.create_entity().unwrap();
+        let entity = world.create_entity().unwrap();
+        world.attach_component(entity, "example.position", &Position { x: 5, y: 8 }).unwrap();
         world.advance(4).unwrap();
         save_world(&world, &path).unwrap();
         let loaded = load_world(&path).unwrap();
         assert_eq!(loaded.seed(), 123);
         assert_eq!(loaded.tick(), 4);
         assert_eq!(loaded.entity_count(), 1);
+        let position: Position = loaded.get_component(entity, "example.position").unwrap().unwrap();
+        assert_eq!(position, Position { x: 5, y: 8 });
         let _ = fs::remove_file(path);
     }
 }
