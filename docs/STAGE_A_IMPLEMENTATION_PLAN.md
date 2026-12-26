@@ -41,34 +41,34 @@ A successful compile or isolated demo is not Stage A completion.
 
 ## Phase 3 — Time and events
 
-- [ ] Connect tick advancement to due-event processing.
-- [ ] Define event identity, schema version, priority, sequence, and failure behavior.
-- [ ] Bound same-tick event creation and processing.
-- [ ] Define whether failed events retry, stop, or enter a failed state.
-- [ ] Add tests for ordering, cancellation, handler failure, and bounded execution.
+- [x] Connect tick advancement to due-event processing through advance_with_events; keep advance explicitly clock-only.
+- [x] Define event identity, schema version, priority, sequence, payload, and processing reports.
+- [x] Bound same-tick event creation and processing with a per-tick event budget.
+- [x] Define failure behavior: unknown handlers and version mismatches keep the event queued; handler failure consumes the event, stops processing, and reports the error. No automatic retry or rollback.
+- [x] Add tests for ordering, cancellation, handler failure, version mismatch, same-tick chains, budget exhaustion, and pending-event persistence.
 
-**Exit gate:** a fixed test scenario advances ticks and processes a traceable event without unbounded loops or false success reports.
+**Exit gate:** passed in CI. The CLI scenario processes a scheduled event, saves, reloads, resumes, processes another event, and saves the continued world.
 
 ## Phase 4 — Complete save/load for the vertical slice
 
-- [ ] Define the minimum coherent snapshot contents.
-- [ ] Persist world identity, tick, entity allocator, component data, and pending events required by the scenario.
-- [ ] Validate lengths, counts, versions, IDs, and integrity before activation.
-- [ ] Load into a temporary candidate world and activate only after validation.
-- [ ] Preserve the previous known-good save when writing or loading fails.
-- [ ] Test malformed, truncated, unsupported, and interrupted-save cases.
-- [ ] Document unknown-field and migration behavior.
+- [x] Define the current snapshot contents: seed, tick, entity allocator, entities, component schemas/data, and pending events.
+- [x] Persist component data and pending events; restore requires the matching component registry.
+- [x] Validate duplicate IDs, allocator state, schema versions, component ownership, and event sequence state before activation.
+- [x] Load into a candidate World and return it only after validation.
+- [x] Write to a temporary file, read it back, validate it, then replace the destination.
+- [ ] Test malformed, truncated, unsupported-version, and interrupted-save cases at the storage-file boundary.
+- [ ] Define and document unknown-field and migration behavior; current format remains experimental.
 
-**Exit gate:** create → mutate → advance → save → close → load → verify → continue passes; failure tests preserve the last known-good save.
+**Exit gate:** the successful create → mutate → advance → process event → save → reload → continue path passes in CI. Phase 4 remains open until storage failure-injection tests and format policy are complete.
 
 ## Phase 5 — Minimal diagnostics and CLI scenario
 
-- [ ] Show world status, tick, entity count, event result, and save/load outcome.
-- [ ] Use actionable error messages.
-- [ ] Keep the CLI small; do not build a full launcher or editor.
-- [ ] Ensure diagnostics do not expose secrets or unrelated private data.
+- [x] Show world status, tick, entity count, system result, event result, and save/load outcome.
+- [ ] Review all failure messages for actionable recovery guidance.
+- [x] Keep the CLI small; do not build a full launcher or editor.
+- [x] Keep diagnostics limited to the sample world and its public status.
 
-**Exit gate:** a contributor can run the vertical slice and understand its result from CLI output.
+**Exit gate:** passed for the current sample scenario; error-message review remains open.
 
 ## Phase 6 — Test, measure, and review
 
