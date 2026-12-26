@@ -249,6 +249,95 @@ mod tests {
     }
 
     #[test]
+    fn separate_worlds_keep_component_state_independent() {
+        let mut first_world = World::new(101);
+        let mut second_world = World::new(202);
+        first_world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        second_world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        first_world.start().unwrap();
+        second_world.start().unwrap();
+
+        let first_entity = first_world.create_entity().unwrap();
+        let second_entity = second_world.create_entity().unwrap();
+        assert_eq!(first_entity, EntityId(1));
+        assert_eq!(second_entity, EntityId(1));
+        first_world
+            .attach_component(first_entity, "example.position", &Position { x: 1, y: 2 })
+            .unwrap();
+        second_world
+            .attach_component(second_entity, "example.position", &Position { x: 20, y: 30 })
+            .unwrap();
+
+        first_world
+            .update_component(first_entity, "example.position", &Position { x: 9, y: 9 })
+            .unwrap();
+
+        let first_position: Position = first_world
+            .get_component(first_entity, "example.position")
+            .unwrap()
+            .unwrap();
+        let second_position: Position = second_world
+            .get_component(second_entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(first_position, Position { x: 9, y: 9 });
+        assert_eq!(second_position, Position { x: 20, y: 30 });
+    }
+
+    #[test]
+    fn owned_component_reads_do_not_mutate_world_state() {
+        let mut world = World::new(18);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world.start().unwrap();
+        let entity = world.create_entity().unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 3, y: 4 })
+            .unwrap();
+
+        let mut detached: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        detached.x = 999;
+
+        let stored: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(stored, Position { x: 3, y: 4 });
+    }
+
+    #[test]
+    fn schedule_rejects_unknown_declared_component_schema() {
+        let mut world = World::new(19);
+        world.start().unwrap();
+        let mut schedule = SystemSchedule::new();
+        schedule
+            .add_system(
+                "missing-schema-system",
+                0,
+                SystemAccess::default().read("missing.schema"),
+                |_| Ok(()),
+            )
+            .unwrap();
+
+        assert_eq!(
+            schedule.run(&mut world).unwrap_err(),
+            SystemError::UnknownSchema {
+                system: "missing-schema-system".into(),
+                schema_id: "missing.schema".into(),
+                completed_systems: Vec::new(),
+            }
+        );
+    }
+
+    #[test]
     fn typed_query_mutates_matching_entities_in_stable_order() {
         let mut world = World::new(15);
         world
