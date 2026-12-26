@@ -1,5 +1,7 @@
 # Distribution Management
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. Identity
 
 **LWEDM — LeleleWorldEngine Distribution Management** is the proposed distribution-management system for products built on or derived from Lelele World Engine.
