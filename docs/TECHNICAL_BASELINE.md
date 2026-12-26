@@ -1,8 +1,12 @@
 # Technical Baseline
 
-> Status: proposed implementation baseline for Stage A. Rust is the selected starting direction, but the toolchain and dependency set must pass the first validation spike before they are treated as frozen project standards. No runtime code is implemented by this document.
+> **Status:** working baseline for the existing experimental Rust workspace. It records current choices and open questions; it does not freeze a stable public API or guarantee platform support.
 
-## 1. Decision summary
+## 1. Current repository facts
+
+The default branch contains a Rust 2021 Cargo workspace with `lwe-core`, `lwe-storage`, and `lwe-cli`. The workspace uses `serde` and `serde_json`. The current save envelope is JSON and provisional. The first GitHub Actions run failed during checkout before Rust checks ran, so the toolchain and code have not yet been CI-verified. Do not describe CI as passing until a successful run is visible.
+
+## 2. Decision summary
 
 | Area | Stage A baseline | Reason / boundary |
 |---|---|---|
