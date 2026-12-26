@@ -55,10 +55,10 @@ mod tests {
     fn component_schema_attach_read_update_remove_and_query() {
         let mut world = World::new(11);
         world
-            .register_component_schema("example.position", 1)
+            .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         world
-            .register_component_schema("example.health", 1)
+            .register_component_schema::<Health>("example.health", 1)
             .unwrap();
         world.start().unwrap();
 
@@ -94,7 +94,7 @@ mod tests {
         );
         assert_eq!(world.component_count(), 3);
         assert!(world.remove_component::<Health>(first, "example.health").unwrap());
-        assert!(!world.remove_component(first, "example.health").unwrap());
+        assert!(!world.remove_component::<Health>(first, "example.health").unwrap());
         assert_eq!(world.component_count(), 2);
     }
 
@@ -106,7 +106,7 @@ mod tests {
             .register_component_schema("example.position", 0)
             .is_err());
         world
-            .register_component_schema("example.position", 1)
+            .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         assert!(world
             .register_component_schema("example.position", 2)
@@ -164,7 +164,7 @@ mod tests {
         let mut snapshot = world.snapshot().unwrap();
         snapshot.components[0].schema_version = 99;
         assert_eq!(
-            World::from_snapshot(snapshot).unwrap_err(),
+            World::from_snapshot(snapshot, &world.component_registry()).unwrap_err(),
             WorldError::InvalidSnapshot
         );
     }
