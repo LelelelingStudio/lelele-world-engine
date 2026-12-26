@@ -309,6 +309,7 @@ mod tests {
             .unwrap()
             .unwrap();
         detached.x = 999;
+        assert_eq!(detached.x, 999);
 
         let stored: Position = world
             .get_component(entity, "example.position")
