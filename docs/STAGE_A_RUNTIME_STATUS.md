@@ -15,7 +15,7 @@
 
 ## Component data contract — implementation in progress
 
-A first implementation is present on the `feat/component-data-contract` branch. Its PR-specific Rust verification is still pending. It currently includes:
+A first implementation is present on the `feat/component-data-contract` branch. It passed formatting, Clippy, and all workspace tests in GitHub Actions run `51945982432` on 2026-12-26. The ECS library comparison is still pending before treating this as a long-term storage decision. It currently includes:
 
 - Stable string schema IDs with positive versions and conflicting-version rejection.
 - Entity-owned JSON component values behind World methods.
@@ -28,7 +28,6 @@ This is an initial internal prototype, not a stable public API or a final ECS ch
 
 ## Not yet implemented or not yet verified
 
-- Component data implementation still needs its own CI run to verify compiler, formatter, Clippy, and tests.
 - System scheduling and execution.
 - Integration between world ticks and event processing.
 - Event queue persistence.
@@ -44,7 +43,7 @@ This is an initial internal prototype, not a stable public API or a final ECS ch
 - The repository's Git transport uses SHA-256 object IDs. The default `actions/checkout` initialization used SHA-1 and failed with an object-format mismatch.
 - The workflow now initializes a SHA-256 Git repository before fetching the named branch.
 - Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in GitHub Actions run `51945674244` on 2026-12-26.
-- The component branch must still receive a separate CI run; the main-branch success does not verify this branch's new component code.
+- Component branch commit `86fd5289462453c18110445a6337a8352d4cd8f366ae41d6746c2fcb4655e96c` passed formatting, Clippy, and workspace tests in run `51945982432`.
 
 ## Current commands
 
