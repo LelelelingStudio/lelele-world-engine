@@ -1,5 +1,7 @@
 # Intelligence and AI Infrastructure
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. LIAI — Lelele Intelligence Infrastructure
 
 LIAI is the proposed shared intelligence foundation for all LWE-based games. It provides common interfaces for perception inputs, goals, decision requests, action proposals, memory, learning, and decision diagnostics.
