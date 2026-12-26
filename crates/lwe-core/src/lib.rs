@@ -116,10 +116,16 @@ mod tests {
             .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         assert!(world
+            .register_component_schema::<Position>("example.position.alias", 1)
+            .is_err());
+        assert!(world
             .register_component_schema::<Position>("example.position", 2)
             .is_err());
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
+        assert!(world
+            .attach_component(entity, "example.position", &Health(10))
+            .is_err());
         assert!(world
             .attach_component(entity, "missing.schema", &Position { x: 0, y: 0 })
             .is_err());
