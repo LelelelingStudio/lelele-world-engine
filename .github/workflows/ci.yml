@@ -14,11 +14,13 @@ jobs:
     name: Format, lint, and test
     runs-on: ubuntu-latest
     steps:
-      # For pull requests, check out the contributor branch commit directly.
-      # GitHub's synthetic refs/pull/<number>/merge ref can temporarily be unavailable.
+      # Fetch a named branch ref instead of GitHub's synthetic PR merge SHA.
+      # This also avoids transient "couldn't find remote ref <sha>" failures
+      # seen with API-created commits in this repository.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
