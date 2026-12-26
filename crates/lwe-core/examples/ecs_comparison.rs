@@ -75,7 +75,7 @@ fn measure_hecs() -> (Duration, Duration, i64) {
 
     let update_start = Instant::now();
     for _ in 0..UPDATE_PASSES {
-        for (mut position, velocity) in world.query_mut::<(&mut Position, &Velocity)>() {
+        for (position, velocity) in world.query_mut::<(&mut Position, &Velocity)>() {
             position.x += velocity.x;
             position.y += velocity.y;
         }
