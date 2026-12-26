@@ -1,9 +1,10 @@
-use crate::{ComponentEntry, ComponentSchema};
+use crate::{ComponentEntry, ComponentRegistry, ComponentSchema};
+use hecs::{Entity as HecsEntity, World as HecsWorld};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use serde_json::Value;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct EntityId(pub u64);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,6 +36,8 @@ pub enum WorldError {
     InvalidSchemaId,
     InvalidSchemaVersion,
     SchemaVersionConflict(String),
+    ComponentTypeMismatch(String),
+    ComponentTypeAlreadyRegistered(String),
     UnknownSchema(String),
     UnknownEntity(EntityId),
     DuplicateComponent { entity: EntityId, schema_id: String },
@@ -58,10 +61,13 @@ impl std::fmt::Display for WorldError {
                 write!(f, "component schema version must be greater than zero")
             }
             Self::SchemaVersionConflict(id) => {
-                write!(
-                    f,
-                    "component schema is already registered with another version: {id}"
-                )
+                write!(f, "component schema is already registered with another version: {id}")
+            }
+            Self::ComponentTypeMismatch(id) => {
+                write!(f, "component type does not match registered schema: {id}")
+            }
+            Self::ComponentTypeAlreadyRegistered(id) => {
+                write!(f, "component type is already registered as: {id}")
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
@@ -78,15 +84,26 @@ impl std::fmt::Display for WorldError {
 
 impl std::error::Error for WorldError {}
 
-#[derive(Debug, Clone)]
 pub struct World {
     seed: u64,
     tick: u64,
     next_entity_id: u64,
-    entities: BTreeSet<EntityId>,
-    component_schemas: BTreeMap<String, u32>,
-    components: BTreeMap<EntityId, BTreeMap<String, Value>>,
+    entities: BTreeMap<EntityId, HecsEntity>,
+    external_ids: HashMap<HecsEntity, EntityId>,
+    runtime: HecsWorld,
+    registry: ComponentRegistry,
     lifecycle: Lifecycle,
+}
+
+impl std::fmt::Debug for World {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("World")
+            .field("seed", &self.seed)
+            .field("tick", &self.tick)
+            .field("entity_count", &self.entities.len())
+            .field("component_count", &self.component_count())
+            .finish()
+    }
 }
 
 impl World {
@@ -95,11 +112,28 @@ impl World {
             seed,
             tick: 0,
             next_entity_id: 1,
-            entities: BTreeSet::new(),
-            component_schemas: BTreeMap::new(),
-            components: BTreeMap::new(),
+            entities: BTreeMap::new(),
+            external_ids: HashMap::new(),
+            runtime: HecsWorld::new(),
+            registry: ComponentRegistry::default(),
             lifecycle: Lifecycle::Created,
         }
+    }
+
+    pub fn register_component_schema<T>(
+        &mut self,
+        id: impl Into<String>,
+        version: u32,
+    ) -> Result<(), WorldError>
+    where
+        T: hecs::Component + Serialize + DeserializeOwned + Clone,
+    {
+        self.registry.register::<T>(id, version)
+    }
+
+    /// A clone of the typed registry required to restore this world's snapshots.
+    pub fn component_registry(&self) -> ComponentRegistry {
+        self.registry.clone()
     }
 
     pub fn start(&mut self) -> Result<(), WorldError> {
@@ -150,145 +184,98 @@ impl World {
             return Err(WorldError::InvalidLifecycle("create_entity"));
         }
         let id = EntityId(self.next_entity_id);
-        self.next_entity_id = self
+        let next_entity_id = self
             .next_entity_id
             .checked_add(1)
             .ok_or(WorldError::EntityIdExhausted)?;
-        self.entities.insert(id);
+        let internal = self.runtime.spawn(());
+        self.next_entity_id = next_entity_id;
+        self.entities.insert(id, internal);
+        self.external_ids.insert(internal, id);
         Ok(id)
     }
 
-    /// Register a stable component schema ID and its positive version.
-    /// Re-registering the same ID/version is harmless; changing its version in-place is rejected.
-    pub fn register_component_schema(
-        &mut self,
-        id: impl Into<String>,
-        version: u32,
-    ) -> Result<(), WorldError> {
-        let id = id.into();
-        if id.trim().is_empty() {
-            return Err(WorldError::InvalidSchemaId);
-        }
-        if version == 0 {
-            return Err(WorldError::InvalidSchemaVersion);
-        }
-        match self.component_schemas.get(&id) {
-            Some(existing) if *existing != version => Err(WorldError::SchemaVersionConflict(id)),
-            Some(_) => Ok(()),
-            None => {
-                self.component_schemas.insert(id, version);
-                Ok(())
-            }
-        }
-    }
-
-    /// Attach one component. Component values are serialized before the world is mutated.
-    pub fn attach_component<T: Serialize>(
+    pub fn attach_component<T: hecs::Component + Serialize + DeserializeOwned + Clone>(
         &mut self,
         entity: EntityId,
         schema_id: &str,
         value: &T,
     ) -> Result<(), WorldError> {
-        self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("attach_component")?;
-        if self
-            .components
-            .get(&entity)
-            .is_some_and(|items| items.contains_key(schema_id))
-        {
+        let internal = self.internal_entity(entity)?;
+        let registration = self.registry.registration::<T>(schema_id)?;
+        if (registration.has_component)(&self.runtime, internal) {
             return Err(WorldError::DuplicateComponent {
                 entity,
                 schema_id: schema_id.to_owned(),
             });
         }
-        let data = serde_json::to_value(value)
-            .map_err(|error| WorldError::ComponentData(error.to_string()))?;
-        self.components
-            .entry(entity)
-            .or_default()
-            .insert(schema_id.to_owned(), data);
+        self.runtime
+            .insert_one(internal, value.clone())
+            .map_err(|_| WorldError::UnknownEntity(entity))?;
         Ok(())
     }
 
-    /// Read a component by schema ID. The returned value is owned and cannot mutate the world.
-    pub fn get_component<T: DeserializeOwned>(
+    pub fn get_component<T: hecs::Component + Serialize + DeserializeOwned + Clone>(
         &self,
         entity: EntityId,
         schema_id: &str,
     ) -> Result<Option<T>, WorldError> {
-        self.ensure_component_target(entity, schema_id)?;
-        let Some(data) = self
-            .components
-            .get(&entity)
-            .and_then(|items| items.get(schema_id))
-        else {
-            return Ok(None);
-        };
-        serde_json::from_value(data.clone())
-            .map(Some)
-            .map_err(|error| WorldError::ComponentData(error.to_string()))
+        let internal = self.internal_entity(entity)?;
+        self.registry.registration::<T>(schema_id)?;
+        Ok(self
+            .runtime
+            .get::<&T>(internal)
+            .ok()
+            .map(|component| (*component).clone()))
     }
 
-    /// Replace an existing component after successfully serializing the new value.
-    pub fn update_component<T: Serialize>(
+    pub fn update_component<T: hecs::Component + Serialize + DeserializeOwned + Clone>(
         &mut self,
         entity: EntityId,
         schema_id: &str,
         value: &T,
     ) -> Result<(), WorldError> {
-        self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("update_component")?;
-        if !self
-            .components
-            .get(&entity)
-            .is_some_and(|items| items.contains_key(schema_id))
-        {
+        let internal = self.internal_entity(entity)?;
+        let registration = self.registry.registration::<T>(schema_id)?;
+        if !(registration.has_component)(&self.runtime, internal) {
             return Err(WorldError::MissingComponent {
                 entity,
                 schema_id: schema_id.to_owned(),
             });
         }
-        let data = serde_json::to_value(value)
-            .map_err(|error| WorldError::ComponentData(error.to_string()))?;
-        self.components
-            .get_mut(&entity)
-            .expect("component owner checked")
-            .insert(schema_id.to_owned(), data);
+        self.runtime
+            .insert_one(internal, value.clone())
+            .map_err(|_| WorldError::UnknownEntity(entity))?;
         Ok(())
     }
 
-    /// Remove a component. Returns false when the entity has no component of this schema.
-    pub fn remove_component(
+    pub fn remove_component<T: hecs::Component + Serialize + DeserializeOwned + Clone>(
         &mut self,
         entity: EntityId,
         schema_id: &str,
     ) -> Result<bool, WorldError> {
-        self.ensure_component_target(entity, schema_id)?;
         self.ensure_component_mutable("remove_component")?;
-        let removed = self
-            .components
-            .get_mut(&entity)
-            .is_some_and(|items| items.remove(schema_id).is_some());
-        if self.components.get(&entity).is_some_and(BTreeMap::is_empty) {
-            self.components.remove(&entity);
+        let internal = self.internal_entity(entity)?;
+        let registration = self.registry.registration::<T>(schema_id)?;
+        if !(registration.has_component)(&self.runtime, internal) {
+            return Ok(false);
         }
-        Ok(removed)
+        self.runtime
+            .remove_one::<T>(internal)
+            .map(|_| true)
+            .map_err(|_| WorldError::InvalidSnapshot)
     }
 
-    /// Return matching entity IDs in ascending ID order.
+    /// Return matching entity IDs in ascending external ID order.
     pub fn entities_with_component(&self, schema_id: &str) -> Result<Vec<EntityId>, WorldError> {
-        if !self.component_schemas.contains_key(schema_id) {
-            return Err(WorldError::UnknownSchema(schema_id.to_owned()));
-        }
-        Ok(self
-            .components
-            .iter()
-            .filter_map(|(entity, items)| items.contains_key(schema_id).then_some(*entity))
-            .collect())
+        self.registry
+            .query_entities(schema_id, &self.runtime, &self.external_ids)
     }
 
     pub fn component_count(&self) -> usize {
-        self.components.values().map(BTreeMap::len).sum()
+        self.registry.component_count(&self.runtime)
     }
 
     fn ensure_component_mutable(&self, operation: &'static str) -> Result<(), WorldError> {
@@ -298,14 +285,11 @@ impl World {
         Ok(())
     }
 
-    fn ensure_component_target(&self, entity: EntityId, schema_id: &str) -> Result<(), WorldError> {
-        if !self.entities.contains(&entity) {
-            return Err(WorldError::UnknownEntity(entity));
-        }
-        if !self.component_schemas.contains_key(schema_id) {
-            return Err(WorldError::UnknownSchema(schema_id.to_owned()));
-        }
-        Ok(())
+    fn internal_entity(&self, entity: EntityId) -> Result<HecsEntity, WorldError> {
+        self.entities
+            .get(&entity)
+            .copied()
+            .ok_or(WorldError::UnknownEntity(entity))
     }
 
     pub fn tick(&self) -> u64 {
@@ -324,40 +308,26 @@ impl World {
         self.next_entity_id
     }
 
-    pub fn snapshot(&self) -> WorldSnapshot {
-        let component_schemas = self
-            .component_schemas
-            .iter()
-            .map(|(id, version)| ComponentSchema {
-                id: id.clone(),
-                version: *version,
-            })
-            .collect();
+    pub fn snapshot(&self) -> Result<WorldSnapshot, WorldError> {
         let components = self
-            .components
-            .iter()
-            .flat_map(|(entity, items)| {
-                items.iter().map(move |(schema_id, data)| ComponentEntry {
-                    entity: *entity,
-                    schema_id: schema_id.clone(),
-                    schema_version: self.component_schemas[schema_id],
-                    data: data.clone(),
-                })
-            })
-            .collect();
-        WorldSnapshot {
+            .registry
+            .serialize_all(&self.runtime, &self.external_ids)?;
+        Ok(WorldSnapshot {
             seed: self.seed,
             tick: self.tick,
             next_entity_id: self.next_entity_id,
-            entities: self.entities.iter().copied().collect(),
-            component_schemas,
+            entities: self.entities.keys().copied().collect(),
+            component_schemas: self.registry.schemas().collect(),
             components,
-        }
+        })
     }
 
-    pub fn from_snapshot(snapshot: WorldSnapshot) -> Result<Self, WorldError> {
+    pub fn from_snapshot(
+        snapshot: WorldSnapshot,
+        registry: &ComponentRegistry,
+    ) -> Result<Self, WorldError> {
         let original_len = snapshot.entities.len();
-        let entities: BTreeSet<_> = snapshot.entities.into_iter().collect();
+        let entities: BTreeSet<_> = snapshot.entities.iter().copied().collect();
         let max_id = entities.iter().next_back().map(|id| id.0).unwrap_or(0);
         if entities.len() != original_len
             || snapshot.next_entity_id == 0
@@ -366,40 +336,53 @@ impl World {
             return Err(WorldError::InvalidSnapshot);
         }
 
-        let mut component_schemas = BTreeMap::new();
+        let mut declared_schemas = BTreeMap::new();
         for schema in snapshot.component_schemas {
             if schema.id.trim().is_empty()
                 || schema.version == 0
-                || component_schemas
-                    .insert(schema.id, schema.version)
+                || declared_schemas
+                    .insert(schema.id.clone(), schema.version)
                     .is_some()
             {
                 return Err(WorldError::InvalidSnapshot);
             }
+            let registration = registry
+                .registration_by_id(&schema.id)
+                .map_err(|_| WorldError::InvalidSnapshot)?;
+            if registration.version != schema.version {
+                return Err(WorldError::InvalidSnapshot);
+            }
         }
 
-        let mut components: BTreeMap<EntityId, BTreeMap<String, Value>> = BTreeMap::new();
+        let mut world = Self::new(snapshot.seed);
+        world.tick = snapshot.tick;
+        world.next_entity_id = snapshot.next_entity_id;
+        world.registry = registry.clone();
+        world.lifecycle = Lifecycle::Paused;
+
+        for external in entities {
+            let internal = world.runtime.spawn(());
+            world.entities.insert(external, internal);
+            world.external_ids.insert(internal, external);
+        }
+
         for component in snapshot.components {
-            if !entities.contains(&component.entity)
-                || component_schemas.get(&component.schema_id) != Some(&component.schema_version)
-                || components
-                    .entry(component.entity)
-                    .or_default()
-                    .insert(component.schema_id, component.data)
-                    .is_some()
-            {
+            if declared_schemas.get(&component.schema_id) != Some(&component.schema_version) {
                 return Err(WorldError::InvalidSnapshot);
             }
+            let internal = world
+                .entities
+                .get(&component.entity)
+                .copied()
+                .ok_or(WorldError::InvalidSnapshot)?;
+            world.registry.deserialize_one(
+                &component.schema_id,
+                &mut world.runtime,
+                internal,
+                &component.data,
+            )?;
         }
 
-        Ok(Self {
-            seed: snapshot.seed,
-            tick: snapshot.tick,
-            next_entity_id: snapshot.next_entity_id,
-            entities,
-            component_schemas,
-            components,
-            lifecycle: Lifecycle::Paused,
-        })
+        Ok(world)
     }
 }
