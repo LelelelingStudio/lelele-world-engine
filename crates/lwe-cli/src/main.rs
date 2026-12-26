@@ -50,22 +50,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     position.y += velocity.y;
                 },
             )
-    })?;
+        },
+    )?;
     let system_report = schedule.run(&mut world)?;
 
     let mut event_registry = EventRegistry::new();
     event_registry.register::<PositionShift, _>("example.position.shift", 1, |world, event| {
-            let mut position: Position = world
-                .get_component(event.entity, "example.position")?
-                .ok_or(WorldError::MissingComponent {
-                    entity: event.entity,
-                    schema_id: "example.position".into(),
-                })?;
-            position.x += event.dx;
-            position.y += event.dy;
-            world.update_component(event.entity, "example.position", &position)
-        },
-    )?;
+        let mut position: Position = world
+            .get_component(event.entity, "example.position")?
+            .ok_or(WorldError::MissingComponent {
+                entity: event.entity,
+                schema_id: "example.position".into(),
+            })?;
+        position.x += event.dx;
+        position.y += event.dy;
+        world.update_component(event.entity, "example.position", &position)
+    })?;
     world.schedule_event(
         5,
         0,
