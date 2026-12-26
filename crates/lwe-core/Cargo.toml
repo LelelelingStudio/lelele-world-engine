@@ -10,3 +10,6 @@ description = "Headless world simulation primitives for Lelele World Engine"
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+hecs = "0.11.4"
