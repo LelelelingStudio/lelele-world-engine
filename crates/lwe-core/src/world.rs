@@ -1,6 +1,7 @@
 use crate::{
     ComponentEntry, ComponentRegistry, ComponentSchema, Event, EventProcessError,
     EventProcessReport, EventQueue, EventQueueError, EventQueueSnapshot, EventRegistry,
+    SystemError, SystemSchedule,
 };
 use hecs::{Entity as HecsEntity, World as HecsWorld};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -29,6 +30,40 @@ pub struct WorldSnapshot {
     pub components: Vec<ComponentEntry>,
     #[serde(default)]
     pub event_queue: EventQueueSnapshot,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TickReport {
+    pub tick: u64,
+    pub processed_event_sequences: Vec<u64>,
+    pub executed_systems: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TickError {
+    World(WorldError),
+    Events(EventProcessError),
+    Systems(SystemError),
+}
+
+impl std::fmt::Display for TickError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::World(error) => write!(f, "world tick failed: {error}"),
+            Self::Events(error) => write!(f, "event phase failed: {error}"),
+            Self::Systems(error) => write!(f, "system phase failed: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for TickError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::World(error) => Some(error),
+            Self::Events(error) => Some(error),
+            Self::Systems(error) => Some(error),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -213,6 +248,49 @@ impl World {
             .checked_add(ticks)
             .ok_or(WorldError::TickOverflow)?;
         Ok(())
+    }
+
+    /// Run one deterministic simulation tick in this phase order:
+    /// 1. increment the logical tick; 2. process due events; 3. run scheduled systems.
+    pub fn step(
+        &mut self,
+        systems: &mut SystemSchedule,
+        events: &mut EventRegistry,
+        max_events_per_tick: usize,
+    ) -> Result<TickReport, TickError> {
+        if max_events_per_tick == 0 {
+            return Err(TickError::Events(EventProcessError::InvalidBudget));
+        }
+        self.ensure_running().map_err(TickError::World)?;
+        self.tick = self
+            .tick
+            .checked_add(1)
+            .ok_or(TickError::World(WorldError::TickOverflow))?;
+
+        let event_report = events
+            .process_due(self, max_events_per_tick)
+            .map_err(TickError::Events)?;
+        let system_report = systems.run(self).map_err(TickError::Systems)?;
+        Ok(TickReport {
+            tick: self.tick,
+            processed_event_sequences: event_report.processed_sequences,
+            executed_systems: system_report.executed_systems,
+        })
+    }
+
+    /// Run multiple complete ticks. Earlier successful ticks remain applied if a later tick fails.
+    pub fn run_ticks(
+        &mut self,
+        count: u64,
+        systems: &mut SystemSchedule,
+        events: &mut EventRegistry,
+        max_events_per_tick: usize,
+    ) -> Result<Vec<TickReport>, TickError> {
+        let mut reports = Vec::new();
+        for _ in 0..count {
+            reports.push(self.step(systems, events, max_events_per_tick)?);
+        }
+        Ok(reports)
     }
 
     /// Advance one tick at a time and process due events with a bounded per-tick budget.
