@@ -36,14 +36,14 @@ type DeserializeComponentFn =
     fn(&mut HecsWorld, HecsEntity, &Value) -> Result<(), WorldError>;
 
 #[derive(Clone, Copy, Debug)]
-struct ComponentRegistration {
-    version: u32,
-    type_id: TypeId,
-    query_entities: QueryEntitiesFn,
-    component_count: ComponentCountFn,
-    has_component: HasComponentFn,
-    serialize_components: SerializeComponentsFn,
-    deserialize_component: DeserializeComponentFn,
+pub(crate) struct ComponentRegistration {
+    pub(crate) version: u32,
+    pub(crate) type_id: TypeId,
+    pub(crate) query_entities: QueryEntitiesFn,
+    pub(crate) component_count: ComponentCountFn,
+    pub(crate) has_component: HasComponentFn,
+    pub(crate) serialize_components: SerializeComponentsFn,
+    pub(crate) deserialize_component: DeserializeComponentFn,
 }
 
 /// Runtime type registry used to keep stable schema IDs separate from Rust type identities.
