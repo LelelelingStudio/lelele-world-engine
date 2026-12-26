@@ -178,6 +178,17 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 
 **Revisit when:** a broader simulation workload, target-device measurements, save/load migration tests, or module integration reveal a concrete limitation in hecs or the current adapter.
 
+## Decision: keep Stage A system execution sequential and deterministic (2026-12-26)
+
+**Status:** accepted for Stage A.
+
+- Systems execute sequentially by ascending explicit order, then registration sequence.
+- Typed component query iteration uses ascending LWE external EntityId where deterministic order is required.
+- Systems declare read/write schema IDs. The scheduler validates those IDs against the world's ComponentRegistry; declarations are metadata only and do not yet enforce or sandbox closure access.
+- The first system error stops the remaining schedule and reports systems that completed successfully. Changes from completed systems are not rolled back.
+- Parallel execution, conflict-based batching, rollback, and automatic retries are out of scope until a concrete workload and failure model justify them.
+- Logical tick advancement and due-event processing will be integrated in the next Stage A phase; the current CLI demonstration invokes the schedule explicitly.
+
 ## Open implementation decisions
 
 1. Final Rust toolchain/MSRV and dependency set after the validation spike.
