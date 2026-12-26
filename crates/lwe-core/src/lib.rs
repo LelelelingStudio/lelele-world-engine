@@ -93,8 +93,12 @@ mod tests {
             vec![first, second]
         );
         assert_eq!(world.component_count(), 3);
-        assert!(world.remove_component::<Health>(first, "example.health").unwrap());
-        assert!(!world.remove_component::<Health>(first, "example.health").unwrap());
+        assert!(world
+            .remove_component::<Health>(first, "example.health")
+            .unwrap());
+        assert!(!world
+            .remove_component::<Health>(first, "example.health")
+            .unwrap());
         assert_eq!(world.component_count(), 2);
     }
 
@@ -142,7 +146,8 @@ mod tests {
             .attach_component(entity, "example.position", &Position { x: 21, y: 34 })
             .unwrap();
 
-        let restored = World::from_snapshot(world.snapshot().unwrap(), &world.component_registry()).unwrap();
+        let restored =
+            World::from_snapshot(world.snapshot().unwrap(), &world.component_registry()).unwrap();
         let position: Position = restored
             .get_component(entity, "example.position")
             .unwrap()
