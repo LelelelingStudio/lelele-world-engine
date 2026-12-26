@@ -12,13 +12,13 @@ A successful compile or isolated demo is not Stage A completion.
 
 ## Phase 0 — Verify the existing baseline
 
-- [ ] Run formatting, Clippy, and workspace tests locally.
-- [ ] Fix any code failures found.
-- [ ] Diagnose why the first GitHub Actions run failed during checkout; rerun CI after the workflow issue is fixed.
-- [ ] Record Rust version, OS, commit, commands, and results.
-- [ ] Review direct dependencies and licenses.
+- [ ] Run formatting, Clippy, and workspace tests locally (not available in the current editing environment).
+- [x] Fix code failures found by CI.
+- [x] Diagnose the checkout failure: repository Git object format is SHA-256; initialize CI's local repository with SHA-256 before fetching.
+- [x] Record CI toolchain, OS, commit, commands, and results in the runtime status document.
+- [x] Review the new runtime dependency and its MIT OR Apache-2.0 licensing.
 
-**Exit gate:** clean checkout builds and all configured checks run successfully. A skipped CI job is not a pass.
+**Exit gate:** passed in GitHub Actions for the main baseline and typed hecs branch. Local-device verification remains outstanding.
 
 ## Phase 1 — Component data contract
 
@@ -26,9 +26,9 @@ A successful compile or isolated demo is not Stage A completion.
 - [x] Define ownership and mutation rules (owned reads; mutations pass through World methods).
 - [x] Implement attach, read, update, remove, and query operations (prototype implementation on `feat/component-data-contract`).
 - [x] Add initial validation and failure-path tests (compiler/CI verification still pending).
-- [ ] Compare a mature ECS crate with a small internal prototype using one representative workload before choosing a permanent dependency.
+- [x] Compare a mature ECS crate with the initial internal prototype using a representative workload; select hecs for the current runtime prototype, while keeping the decision reversible.
 
-**Exit gate:** pending. The implementation must pass formatting, Clippy, tests, and the ECS comparison before Phase 1 is accepted.
+**Exit gate:** passed for the current prototype in CI. This does not make the public API or save format stable.
 
 ## Phase 2 — Simple system execution
 
