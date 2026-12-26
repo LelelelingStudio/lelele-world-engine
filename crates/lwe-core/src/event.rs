@@ -181,7 +181,9 @@ impl std::fmt::Display for EventRegistryError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidEventType => write!(f, "event type ID must not be empty"),
-            Self::InvalidSchemaVersion => write!(f, "event schema version must be greater than zero"),
+            Self::InvalidSchemaVersion => {
+                write!(f, "event schema version must be greater than zero")
+            }
             Self::DuplicateHandler(id) => write!(f, "event handler is already registered: {id}"),
         }
     }
