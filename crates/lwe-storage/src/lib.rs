@@ -133,9 +133,7 @@ mod tests {
     use serde::{Deserialize, Serialize, Serializer};
     use std::{
         path::PathBuf,
-        sync::{
-            atomic::{AtomicU64, Ordering},
-        },
+        sync::atomic::{AtomicU64, Ordering},
     };
 
     static TEST_SEQUENCE: AtomicU64 = AtomicU64::new(0);
