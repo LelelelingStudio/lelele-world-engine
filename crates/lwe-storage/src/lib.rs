@@ -132,7 +132,24 @@ pub fn load_world(
 mod tests {
     use super::*;
     use lwe_core::EventRegistry;
-    use serde::{Deserialize, Serialize};
+    use serde::{Deserialize, Serialize, Serializer};
+    use std::{
+        path::PathBuf,
+        sync::{
+            atomic::{AtomicU64, AtomicUsize, Ordering},
+            Arc,
+        },
+    };
+
+    static TEST_SEQUENCE: AtomicU64 = AtomicU64::new(0);
+
+    fn test_path(label: &str) -> PathBuf {
+        let sequence = TEST_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "lwe-{label}-{}-{sequence}.save",
+            std::process::id()
+        ))
+    }
 
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     struct Position {
@@ -140,9 +157,45 @@ mod tests {
         y: i32,
     }
 
+    #[derive(Clone)]
+    struct FailsOnSecondSerialize(Arc<AtomicUsize>);
+
+    impl Serialize for FailsOnSecondSerialize {
+        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+        where
+            S: Serializer,
+        {
+            if self.0.fetch_add(1, Ordering::SeqCst) == 0 {
+                serializer.serialize_u8(1)
+            } else {
+                Err(<S::Error as serde::ser::Error>::custom(
+                    "intentional test serialization failure",
+                ))
+            }
+        }
+    }
+
+    impl<'de> Deserialize<'de> for FailsOnSecondSerialize {
+        fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+        where
+            D: serde::Deserializer<'de>,
+        {
+            let _ = u8::deserialize(deserializer)?;
+            Ok(Self(Arc::new(AtomicUsize::new(0))))
+        }
+    }
+
+    fn write_envelope(path: &Path, format_version: u32, world: WorldSnapshot) {
+        let envelope = SaveEnvelope {
+            format_version,
+            world,
+        };
+        fs::write(path, serde_json::to_vec(&envelope).unwrap()).unwrap();
+    }
+
     #[test]
-    fn round_trip_world() {
-        let path = std::env::temp_dir().join(format!("lwe-test-{}.save", std::process::id()));
+    fn round_trip_world_and_continue_processing_pending_event() {
+        let path = test_path("round-trip");
         let mut world = World::new(123);
         world
             .register_component_schema::<Position>("example.position", 1)
@@ -157,6 +210,7 @@ mod tests {
             .schedule_event(9, 3, "example.marker", 1, &42_u32)
             .unwrap();
         save_world(&world, &path).unwrap();
+
         let registry = world.component_registry();
         let mut loaded = load_world(&path, &registry).unwrap();
         assert_eq!(loaded.seed(), 123);
@@ -192,5 +246,88 @@ mod tests {
         assert_eq!(continued.tick(), 9);
         assert_eq!(continued.pending_event_count(), 0);
         let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn truncated_save_is_rejected() {
+        let path = test_path("truncated");
+        fs::write(&path, b"{\"format_version\":").unwrap();
+        assert!(matches!(
+            load_world(&path, &ComponentRegistry::default()),
+            Err(StorageError::Json(_))
+        ));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn unsupported_save_version_is_rejected() {
+        let path = test_path("unsupported");
+        let world = World::new(1);
+        write_envelope(&path, FORMAT_VERSION + 1, world.snapshot().unwrap());
+        assert!(matches!(
+            load_world(&path, &ComponentRegistry::default()),
+            Err(StorageError::UnsupportedVersion(version)) if version == FORMAT_VERSION + 1
+        ));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn invalid_snapshot_is_rejected_before_world_is_returned() {
+        let path = test_path("invalid-snapshot");
+        let mut snapshot = World::new(1).snapshot().unwrap();
+        snapshot.next_entity_id = 0;
+        write_envelope(&path, FORMAT_VERSION, snapshot);
+        assert!(matches!(
+            load_world(&path, &ComponentRegistry::default()),
+            Err(StorageError::World(WorldError::InvalidSnapshot))
+        ));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn failed_snapshot_serialization_preserves_previous_save() {
+        let path = test_path("preserve-known-good");
+        let previous = World::new(55);
+        save_world(&previous, &path).unwrap();
+        let previous_bytes = fs::read(&path).unwrap();
+
+        let mut failing = World::new(56);
+        failing
+            .register_component_schema::<FailsOnSecondSerialize>("example.flaky", 1)
+            .unwrap();
+        failing.start().unwrap();
+        let entity = failing.create_entity().unwrap();
+        let component = FailsOnSecondSerialize(Arc::new(AtomicUsize::new(0)));
+        failing
+            .attach_component(entity, "example.flaky", &component)
+            .unwrap();
+
+        assert!(matches!(
+            save_world(&failing, &path),
+            Err(StorageError::World(WorldError::ComponentData(_)))
+        ));
+        assert_eq!(fs::read(&path).unwrap(), previous_bytes);
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn failed_destination_replacement_cleans_temporary_file() {
+        let path = test_path("directory-destination");
+        fs::create_dir(&path).unwrap();
+        let world = World::new(57);
+        assert!(matches!(save_world(&world, &path), Err(StorageError::Io(_))));
+        assert!(path.is_dir());
+
+        let file_name = path.file_name().unwrap().to_string_lossy();
+        let prefix = format!(".{file_name}.");
+        let leftovers = fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry.file_name().to_string_lossy().starts_with(&prefix)
+            })
+            .count();
+        assert_eq!(leftovers, 0);
+        let _ = fs::remove_dir(path);
     }
 }
