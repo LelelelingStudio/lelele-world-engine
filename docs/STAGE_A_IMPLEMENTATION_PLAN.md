@@ -42,12 +42,13 @@ A successful compile or isolated demo is not Stage A completion.
 ## Phase 3 — Time and events
 
 - [x] Connect tick advancement to due-event processing through advance_with_events; keep advance explicitly clock-only.
+- [x] Add one unified tick runner with fixed phase order: increment tick, process due events, then run sequential systems.
 - [x] Define event identity, schema version, priority, sequence, payload, and processing reports.
 - [x] Bound same-tick event creation and processing with a per-tick event budget.
 - [x] Define failure behavior: unknown handlers and version mismatches keep the event queued; handler failure consumes the event, stops processing, and reports the error. No automatic retry or rollback.
 - [x] Add tests for ordering, cancellation, handler failure, version mismatch, same-tick chains, budget exhaustion, and pending-event persistence.
 
-**Exit gate:** passed in CI. The CLI scenario processes a scheduled event, saves, reloads, resumes, processes another event, and saves the continued world.
+**Exit gate:** passed in CI. The CLI scenario runs systems on each tick, processes scheduled events, saves, reloads, resumes, runs another complete tick, and saves the continued world.
 
 ## Phase 4 — Complete save/load for the vertical slice
 
