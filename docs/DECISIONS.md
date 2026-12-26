@@ -162,14 +162,28 @@ The Stage A starting baseline is Rust on the stable toolchain with Cargo Workspa
 
 The initial workspace should contain only a small number of crates: `lwe-core`, `lwe-storage`, `lwe-testkit`, and `lwe-cli`. Engine responsibilities remain logical modules until real implementation boundaries justify crate separation. See [Repository Structure](REPOSITORY_STRUCTURE.md).
 
-Stage A uses a sequential deterministic simulation path; multi-thread deterministic execution, dynamic plugins, WASM sandboxing, networking, and browser builds are deferred. The exact ECS implementation remains open pending a representative benchmark. See [Core Data Contracts](CORE_DATA_CONTRACTS.md), [Stage A Implementation Plan](STAGE_A_IMPLEMENTATION_PLAN.md), and [Testing and Quality](TESTING_AND_QUALITY.md).
+Stage A uses a sequential deterministic simulation path; multi-thread deterministic execution, dynamic plugins, WASM sandboxing, networking, and browser builds are deferred. The Stage A runtime prototype now uses hecs 0.11.4 for typed component storage, with an LWE-owned schema registry, external entity IDs, snapshot adapter, and deterministic ordered query wrapper. This is a reversible implementation choice, not a stable API or permanent engine-wide commitment. The diagnostic benchmark ran on a GitHub-hosted x86-64 runner; target-device measurements remain outstanding. See [Core Data Contracts](CORE_DATA_CONTRACTS.md), [Stage A Implementation Plan](STAGE_A_IMPLEMENTATION_PLAN.md), and [Testing and Quality](TESTING_AND_QUALITY.md).
+
+## Decision: use hecs for the current Stage A ECS prototype (2026-12-26)
+
+**Status:** accepted for the current prototype; explicitly reversible.
+
+- Use hecs 0.11.4 as the typed runtime component store instead of the first JSON/BTreeMap runtime prototype.
+- Keep LWE-owned stable string schema IDs and positive schema versions in ComponentRegistry; Rust TypeId is an internal mapping, not a persisted identifier.
+- Keep LWE-owned monotonic external EntityId values and map them to internal hecs entity handles. Do not expose hecs handles as the persisted public identity.
+- Keep LWE-owned snapshot entries and serialize registered component values through type-specific adapters. Restoring a snapshot requires the matching typed ComponentRegistry.
+- Provide a deterministic ordered typed query path for systems where iteration order affects simulation results. Use direct per-entity owned reads only for occasional/random access, not hot loops.
+- Do not adopt Bevy ECS's scheduler at this stage. LWE needs a small sequential, deterministic scheduler first; scheduling policy remains an LWE responsibility.
+- The diagnostic workload showed a large improvement over the initial JSON/BTreeMap prototype, but the test was a single synthetic run on a hosted x86-64 runner. It is not a general performance claim and does not replace Apple Silicon target-device measurements.
+
+**Revisit when:** a broader simulation workload, target-device measurements, save/load migration tests, or module integration reveal a concrete limitation in hecs or the current adapter.
 
 ## Open implementation decisions
 
 1. Final Rust toolchain/MSRV and dependency set after the validation spike.
 2. Whether a future license change is justified for new releases; the current repository and releases remain Apache-2.0.
 3. Exact time/calendar model, tick semantics, and deterministic replay requirements.
-4. ECS storage layout and query implementation.
+4. Whether to keep or replace the current hecs 0.11.4 runtime prototype after target-device measurements and broader workload tests.
 5. Module manifest, package format, dependency resolver, and sandbox.
 6. Final save payload representation, schema migration policy, and platform-specific atomic replacement details after the first JSON prototype.
 7. Browser build strategy and WebAssembly scope.
