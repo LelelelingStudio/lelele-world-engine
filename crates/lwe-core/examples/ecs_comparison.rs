@@ -111,11 +111,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Lelele World Engine — typed ECS wrapper comparison (diagnostic only)");
     println!("Rust benchmark: {ENTITY_COUNT} entities, {UPDATE_PASSES} update passes");
-    print_result(
-        "LWE typed component API",
-        prototype_setup,
-        prototype_update,
-    );
+    print_result("LWE typed component API", prototype_setup, prototype_update);
     print_result("hecs direct query API", hecs_setup, hecs_update);
     println!("Both implementations produced the same checksum: {prototype_value}");
     Ok(())
