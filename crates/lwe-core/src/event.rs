@@ -42,7 +42,9 @@ impl std::fmt::Display for EventQueueError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidEventType => write!(f, "event type ID must not be empty"),
-            Self::InvalidSchemaVersion => write!(f, "event schema version must be greater than zero"),
+            Self::InvalidSchemaVersion => {
+                write!(f, "event schema version must be greater than zero")
+            }
             Self::SequenceExhausted => write!(f, "event sequence space exhausted"),
             Self::InvalidSnapshot => write!(f, "event queue snapshot is invalid"),
             Self::Payload(message) => write!(f, "event payload serialization failed: {message}"),
@@ -111,7 +113,8 @@ impl EventQueue {
             {
                 return Err(EventQueueError::InvalidSnapshot);
             }
-            max_sequence = Some(max_sequence.map_or(event.sequence, |max: u64| max.max(event.sequence)));
+            max_sequence =
+                Some(max_sequence.map_or(event.sequence, |max: u64| max.max(event.sequence)));
         }
         if max_sequence.is_some_and(|max| snapshot.next_sequence <= max) {
             return Err(EventQueueError::InvalidSnapshot);
@@ -128,13 +131,7 @@ impl EventQueue {
             .iter()
             .enumerate()
             .filter(|(_, event)| event.tick <= current_tick)
-            .min_by_key(|(_, event)| {
-                (
-                    event.tick,
-                    Reverse(event.priority),
-                    event.sequence,
-                )
-            })
+            .min_by_key(|(_, event)| (event.tick, Reverse(event.priority), event.sequence))
             .map(|(index, _)| index)?;
         Some(self.events.remove(index))
     }
