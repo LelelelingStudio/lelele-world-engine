@@ -1,7 +1,6 @@
 use crate::{ComponentEntry, ComponentRegistry, ComponentSchema};
 use hecs::{Entity as HecsEntity, World as HecsWorld};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
