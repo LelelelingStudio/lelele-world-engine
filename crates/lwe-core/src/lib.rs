@@ -7,7 +7,10 @@ mod schedule;
 mod world;
 
 pub use component::{ComponentEntry, ComponentRegistry, ComponentSchema};
-pub use event::{Event, EventQueue};
+pub use event::{
+    Event, EventProcessError, EventProcessReport, EventQueue, EventQueueError, EventQueueSnapshot,
+    EventRegistry, EventRegistryError,
+};
 pub use schedule::{SystemAccess, SystemError, SystemRunReport, SystemSchedule};
 pub use world::{EntityId, World, WorldError, WorldSnapshot};
 
