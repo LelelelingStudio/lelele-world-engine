@@ -107,13 +107,13 @@ mod tests {
         let mut world = World::new(12);
         assert!(world.register_component_schema::<Position>("", 1).is_err());
         assert!(world
-            .register_component_schema("example.position", 0)
+            .register_component_schema::<Position>("example.position", 0)
             .is_err());
         world
             .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         assert!(world
-            .register_component_schema("example.position", 2)
+            .register_component_schema::<Position>("example.position", 2)
             .is_err());
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
@@ -138,7 +138,7 @@ mod tests {
     fn component_data_is_included_in_world_snapshot() {
         let mut world = World::new(13);
         world
-            .register_component_schema("example.position", 1)
+            .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
@@ -159,7 +159,7 @@ mod tests {
     fn malformed_component_snapshot_is_rejected() {
         let mut world = World::new(14);
         world
-            .register_component_schema("example.position", 1)
+            .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
