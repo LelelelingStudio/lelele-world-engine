@@ -38,12 +38,14 @@ impl SystemAccess {
     }
 }
 
+type SystemRunner = Box<dyn FnMut(&mut World) -> Result<(), WorldError>>;
+
 struct SystemEntry {
     name: String,
     order: i32,
     sequence: u64,
     access: SystemAccess,
-    run: Box<dyn FnMut(&mut World) -> Result<(), WorldError>>,
+    run: SystemRunner,
 }
 
 /// A deterministic, sequential system schedule.
