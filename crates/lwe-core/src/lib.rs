@@ -416,6 +416,29 @@ mod tests {
     }
 
     #[test]
+    fn pending_event_can_be_cancelled_before_processing() {
+        let mut world = World::new(28);
+        world.start().unwrap();
+        let cancelled = world
+            .schedule_event(1, 0, "example.noop", 1, &1_u32)
+            .unwrap();
+        let retained = world
+            .schedule_event(1, 0, "example.noop", 1, &2_u32)
+            .unwrap();
+        assert!(world.cancel_event(cancelled).unwrap());
+        assert!(!world.cancel_event(cancelled).unwrap());
+        assert_eq!(world.pending_event_count(), 1);
+
+        let mut events = EventRegistry::new();
+        events
+            .register::<u32, _>("example.noop", 1, |_, _| Ok(()))
+            .unwrap();
+        let report = world.advance_with_events(1, &mut events, 10).unwrap();
+        assert_eq!(report[0].processed_sequences, vec![retained]);
+        assert_eq!(world.pending_event_count(), 0);
+    }
+
+    #[test]
     fn event_version_mismatch_keeps_event_queued() {
         let mut world = World::new(26);
         world.start().unwrap();
