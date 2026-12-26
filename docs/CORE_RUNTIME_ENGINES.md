@@ -1,5 +1,7 @@
 # Core Runtime Engine Contracts and Infrastructure
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 > Status: design proposal, not implemented. This document consolidates current design work for foundational Core Runtime engines. Names and subsystem counts are logical architecture concepts; they do not imply separate processes, crates, or independently shipped binaries.
 
 ## 1. Purpose and scope
