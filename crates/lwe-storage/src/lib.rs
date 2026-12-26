@@ -1,7 +1,7 @@
 //! Local save/load envelope for Lelele World Engine.
 //! Copyright (c) 2026 Leleleling Studio. Licensed under Apache-2.0.
 
-use lwe_core::{World, WorldError, WorldSnapshot};
+use lwe_core::{ComponentRegistry, World, WorldError, WorldSnapshot};
 use serde::{Deserialize, Serialize};
 use std::{fs, io::Write, path::Path};
 
@@ -56,7 +56,7 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
     let path = path.as_ref();
     let envelope = SaveEnvelope {
         format_version: FORMAT_VERSION,
-        world: world.snapshot(),
+        world: world.snapshot()?,
     };
     let bytes = serde_json::to_vec_pretty(&envelope)?;
     let temp = path.with_extension("lwe-save.tmp");
@@ -70,17 +70,20 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
     if check.format_version != FORMAT_VERSION {
         return Err(StorageError::UnsupportedVersion(check.format_version));
     }
-    World::from_snapshot(check.world)?;
+    World::from_snapshot(check.world, &world.component_registry())?;
     fs::rename(&temp, path)?;
     Ok(())
 }
 
-pub fn load_world(path: impl AsRef<Path>) -> Result<World, StorageError> {
+pub fn load_world(
+    path: impl AsRef<Path>,
+    registry: &ComponentRegistry,
+) -> Result<World, StorageError> {
     let envelope: SaveEnvelope = serde_json::from_slice(&fs::read(path)?)?;
     if envelope.format_version != FORMAT_VERSION {
         return Err(StorageError::UnsupportedVersion(envelope.format_version));
     }
-    Ok(World::from_snapshot(envelope.world)?)
+    Ok(World::from_snapshot(envelope.world, registry)?)
 }
 
 #[cfg(test)]
@@ -99,7 +102,7 @@ mod tests {
         let path = std::env::temp_dir().join(format!("lwe-test-{}.save", std::process::id()));
         let mut world = World::new(123);
         world
-            .register_component_schema("example.position", 1)
+            .register_component_schema::<Position>("example.position", 1)
             .unwrap();
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
@@ -108,7 +111,8 @@ mod tests {
             .unwrap();
         world.advance(4).unwrap();
         save_world(&world, &path).unwrap();
-        let loaded = load_world(&path).unwrap();
+        let registry = world.component_registry();
+        let loaded = load_world(&path, &registry).unwrap();
         assert_eq!(loaded.seed(), 123);
         assert_eq!(loaded.tick(), 4);
         assert_eq!(loaded.entity_count(), 1);
