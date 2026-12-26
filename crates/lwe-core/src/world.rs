@@ -73,7 +73,10 @@ impl std::fmt::Display for WorldError {
                 write!(f, "component type is already registered as: {id}")
             }
             Self::InvalidComponentQuery => {
-                write!(f, "component query cannot borrow the same type mutably and immutably")
+                write!(
+                    f,
+                    "component query cannot borrow the same type mutably and immutably"
+                )
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
