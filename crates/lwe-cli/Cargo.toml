@@ -10,3 +10,5 @@ description = "Minimal demonstration CLI for Lelele World Engine"
 [dependencies]
 lwe-core = { path = "../lwe-core" }
 lwe-storage = { path = "../lwe-storage" }
+
+serde.workspace = true
