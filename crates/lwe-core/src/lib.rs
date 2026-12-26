@@ -31,6 +31,18 @@ mod tests {
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     struct Velocity(i32);
 
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    struct PositionShift {
+        entity: EntityId,
+        dx: i32,
+        dy: i32,
+    }
+
+    #[derive(Debug, Clone, Serialize, Deserialize)]
+    struct ChainEvent {
+        remaining: u8,
+    }
+
     #[test]
     fn world_lifecycle_entities_and_ticks() {
         let mut world = World::new(42);
@@ -248,6 +260,181 @@ mod tests {
         assert_eq!(
             schedule.add_system("unique", 1, SystemAccess::default(), |_| Ok(())),
             Err(SystemError::DuplicateSystemName("unique".into()))
+        );
+    }
+
+    #[test]
+    fn event_processing_uses_tick_priority_and_sequence_order() {
+        let mut world = World::new(21);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world.start().unwrap();
+        let entity = world.create_entity().unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 0, y: 0 })
+            .unwrap();
+
+        let mut events = EventRegistry::new();
+        events
+            .register::<PositionShift, _>("example.position.shift", 1, |world, event| {
+                let mut position: Position = world
+                    .get_component(event.entity, "example.position")?
+                    .ok_or(WorldError::MissingComponent {
+                        entity: event.entity,
+                        schema_id: "example.position".into(),
+                    })?;
+                position.x += event.dx;
+                position.y += event.dy;
+                world.update_component(event.entity, "example.position", &position)
+            })
+            .unwrap();
+
+        world
+            .schedule_event(
+                1,
+                0,
+                "example.position.shift",
+                1,
+                &PositionShift {
+                    entity,
+                    dx: 1,
+                    dy: 0,
+                },
+            )
+            .unwrap();
+        world
+            .schedule_event(
+                1,
+                10,
+                "example.position.shift",
+                1,
+                &PositionShift {
+                    entity,
+                    dx: 10,
+                    dy: 0,
+                },
+            )
+            .unwrap();
+
+        let reports = world.advance_with_events(1, &mut events, 10).unwrap();
+        assert_eq!(reports.len(), 1);
+        assert_eq!(reports[0].tick, 1);
+        assert_eq!(reports[0].processed_sequences, vec![1, 0]);
+        let position: Position = world
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(position.x, 11);
+    }
+
+    #[test]
+    fn same_tick_events_are_processed_with_a_hard_budget() {
+        let mut world = World::new(22);
+        world.start().unwrap();
+        let mut events = EventRegistry::new();
+        events
+            .register::<ChainEvent, _>("example.chain", 1, |world, event| {
+                if event.remaining > 0 {
+                    world.schedule_event(
+                        world.tick(),
+                        0,
+                        "example.chain",
+                        1,
+                        &ChainEvent {
+                            remaining: event.remaining - 1,
+                        },
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        world
+            .schedule_event(1, 0, "example.chain", 1, &ChainEvent { remaining: 3 })
+            .unwrap();
+
+        let error = world
+            .advance_with_events(1, &mut events, 2)
+            .unwrap_err();
+        assert_eq!(
+            error,
+            EventProcessError::BudgetExceeded {
+                tick: 1,
+                limit: 2,
+                processed_sequences: vec![0, 1],
+            }
+        );
+        assert_eq!(world.pending_event_count(), 1);
+
+        let remaining = events.process_due(&mut world, 10).unwrap();
+        assert_eq!(remaining.processed_sequences, vec![2, 3]);
+        assert_eq!(world.pending_event_count(), 0);
+    }
+
+    #[test]
+    fn unknown_event_handler_keeps_event_queued_for_later_registration() {
+        let mut world = World::new(23);
+        world.start().unwrap();
+        world
+            .schedule_event(1, 0, "example.later", 1, &42_u32)
+            .unwrap();
+
+        let mut events = EventRegistry::new();
+        assert!(matches!(
+            world.advance_with_events(1, &mut events, 10),
+            Err(EventProcessError::UnknownHandler { sequence: 0, .. })
+        ));
+        assert_eq!(world.pending_event_count(), 1);
+
+        events
+            .register::<u32, _>("example.later", 1, |_, _| Ok(()))
+            .unwrap();
+        let report = events.process_due(&mut world, 10).unwrap();
+        assert_eq!(report.processed_sequences, vec![0]);
+        assert_eq!(world.pending_event_count(), 0);
+    }
+
+    #[test]
+    fn failed_event_handler_consumes_event_and_reports_failure() {
+        let mut world = World::new(24);
+        world.start().unwrap();
+        let mut events = EventRegistry::new();
+        events
+            .register::<u32, _>("example.failure", 1, |_, _| {
+                Err(WorldError::TickOverflow)
+            })
+            .unwrap();
+        world
+            .schedule_event(1, 0, "example.failure", 1, &7_u32)
+            .unwrap();
+
+        assert!(matches!(
+            world.advance_with_events(1, &mut events, 10),
+            Err(EventProcessError::HandlerFailed {
+                sequence: 0,
+                source: WorldError::TickOverflow,
+                ..
+            })
+        ));
+        assert_eq!(world.pending_event_count(), 0);
+    }
+
+    #[test]
+    fn pending_events_survive_world_snapshot_restore() {
+        let mut world = World::new(25);
+        world.start().unwrap();
+        world
+            .schedule_event(8, 3, "example.pending", 2, &"payload")
+            .unwrap();
+        let registry = world.component_registry();
+        let snapshot = world.snapshot().unwrap();
+        let mut restored = World::from_snapshot(snapshot, &registry).unwrap();
+        assert_eq!(restored.pending_event_count(), 1);
+        assert_eq!(
+            restored
+                .schedule_event(9, 0, "example.pending", 2, &"next")
+                .unwrap(),
+            1
         );
     }
 
