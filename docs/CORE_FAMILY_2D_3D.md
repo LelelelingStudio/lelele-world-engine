@@ -1,5 +1,7 @@
 # LWE Core Family: 2D and 3D
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. Development sequence
 
 The initial development phase is 2D. 2D is a development starting point, not a permanent limitation of the project.
