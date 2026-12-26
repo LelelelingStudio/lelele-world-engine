@@ -1,5 +1,7 @@
 # Multiplayer and Host Migration
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. Initial multiplayer target
 
 LWE should support LAN multiplayer without requiring a purchased server.
