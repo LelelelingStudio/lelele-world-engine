@@ -416,6 +416,60 @@ mod tests {
     }
 
     #[test]
+    fn event_version_mismatch_keeps_event_queued() {
+        let mut world = World::new(26);
+        world.start().unwrap();
+        world
+            .schedule_event(1, 0, "example.versioned", 2, &5_u32)
+            .unwrap();
+        let mut events = EventRegistry::new();
+        events
+            .register::<u32, _>("example.versioned", 1, |_, _| Ok(()))
+            .unwrap();
+
+        assert!(matches!(
+            world.advance_with_events(1, &mut events, 10),
+            Err(EventProcessError::VersionMismatch {
+                expected_version: 1,
+                actual_version: 2,
+                sequence: 0,
+                ..
+            })
+        ));
+        assert_eq!(world.pending_event_count(), 1);
+    }
+
+    #[test]
+    fn event_queue_rejects_invalid_sequence_state() {
+        let duplicate = Event {
+            tick: 1,
+            priority: 0,
+            sequence: 0,
+            event_type: "example.event".into(),
+            schema_version: 1,
+            payload: serde_json::Value::Null,
+        };
+        let invalid = EventQueueSnapshot {
+            next_sequence: 1,
+            events: vec![duplicate.clone(), duplicate],
+        };
+        assert_eq!(
+            EventQueue::from_snapshot(invalid).unwrap_err(),
+            EventQueueError::InvalidSnapshot
+        );
+
+        let exhausted = EventQueueSnapshot {
+            next_sequence: u64::MAX,
+            events: Vec::new(),
+        };
+        let mut queue = EventQueue::from_snapshot(exhausted).unwrap();
+        assert_eq!(
+            queue.schedule(1, 0, "example.event", 1, &0_u32),
+            Err(EventQueueError::SequenceExhausted)
+        );
+    }
+
+    #[test]
     fn pending_events_survive_world_snapshot_restore() {
         let mut world = World::new(25);
         world.start().unwrap();
