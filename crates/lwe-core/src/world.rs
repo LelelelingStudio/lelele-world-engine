@@ -1,6 +1,6 @@
 use crate::{
-    ComponentEntry, ComponentRegistry, ComponentSchema, Event, EventProcessError, EventProcessReport,
-    EventQueue, EventQueueError, EventQueueSnapshot, EventRegistry,
+    ComponentEntry, ComponentRegistry, ComponentSchema, Event, EventProcessError,
+    EventProcessReport, EventQueue, EventQueueError, EventQueueSnapshot, EventRegistry,
 };
 use hecs::{Entity as HecsEntity, World as HecsWorld};
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -481,8 +481,8 @@ impl World {
             }
         }
 
-        let event_queue = EventQueue::from_snapshot(snapshot.event_queue)
-            .map_err(WorldError::EventQueue)?;
+        let event_queue =
+            EventQueue::from_snapshot(snapshot.event_queue).map_err(WorldError::EventQueue)?;
         let mut world = Self::new(snapshot.seed);
         world.tick = snapshot.tick;
         world.event_queue = event_queue;
