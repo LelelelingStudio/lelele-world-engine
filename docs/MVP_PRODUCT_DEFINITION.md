@@ -1,6 +1,6 @@
 # LWE MVP Product Definition
 
-> Status: product proposal for the first implementation. This document defines scope and acceptance criteria; it does not claim that these capabilities exist today.
+> **Status:** acceptance target for the first Core vertical slice. It is not a statement that all listed capabilities are implemented. See [Stage A Runtime Status](STAGE_A_RUNTIME_STATUS.md) for current evidence.
 
 ## 1. Product in one sentence
 
@@ -154,6 +154,10 @@ A public developer preview should not be declared until:
 5. License and third-party notices are resolved.
 6. A security reporting path and contribution process are published.
 
-## 10. Relationship to the long-term architecture
+## 10. Scope discipline
+
+The MVP is intentionally smaller than the long-term architecture. Do not add subsystems, crates, processes, services, or dependencies unless the vertical slice demonstrates a need. Reuse mature libraries where appropriate. Favor a sequential, inspectable design over speculative concurrency or abstraction. See [Project Principles](PROJECT_PRINCIPLES.md).
+
+## 11. Relationship to the long-term architecture
 
 This MVP narrows implementation order, not the long-term vision. The broader architecture may continue to document 3D, multiplayer, distributed computation, AI, advanced domain systems, and ecosystem tooling. Those proposals must remain optional and must not become dependencies of the first local 2D Core MVP.
