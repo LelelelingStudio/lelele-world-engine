@@ -1,5 +1,7 @@
 # Core Simulation Infrastructure
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 This document records the current design proposals for the foundational simulation systems. Names and boundaries may be refined before implementation.
 
 ## 1. Entity and component foundation
