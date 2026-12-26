@@ -353,9 +353,7 @@ mod tests {
             .schedule_event(1, 0, "example.chain", 1, &ChainEvent { remaining: 3 })
             .unwrap();
 
-        let error = world
-            .advance_with_events(1, &mut events, 2)
-            .unwrap_err();
+        let error = world.advance_with_events(1, &mut events, 2).unwrap_err();
         assert_eq!(
             error,
             EventProcessError::BudgetExceeded {
@@ -400,9 +398,7 @@ mod tests {
         world.start().unwrap();
         let mut events = EventRegistry::new();
         events
-            .register::<u32, _>("example.failure", 1, |_, _| {
-                Err(WorldError::TickOverflow)
-            })
+            .register::<u32, _>("example.failure", 1, |_, _| Err(WorldError::TickOverflow))
             .unwrap();
         world
             .schedule_event(1, 0, "example.failure", 1, &7_u32)
