@@ -20,6 +20,7 @@ pub enum StorageError {
     UnsupportedVersion(u32),
     World(WorldError),
 }
+
 impl std::fmt::Display for StorageError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -30,14 +31,33 @@ impl std::fmt::Display for StorageError {
         }
     }
 }
+
 impl std::error::Error for StorageError {}
-impl From<std::io::Error> for StorageError { fn from(e: std::io::Error) -> Self { Self::Io(e) } }
-impl From<serde_json::Error> for StorageError { fn from(e: serde_json::Error) -> Self { Self::Json(e) } }
-impl From<WorldError> for StorageError { fn from(e: WorldError) -> Self { Self::World(e) } }
+
+impl From<std::io::Error> for StorageError {
+    fn from(e: std::io::Error) -> Self {
+        Self::Io(e)
+    }
+}
+
+impl From<serde_json::Error> for StorageError {
+    fn from(e: serde_json::Error) -> Self {
+        Self::Json(e)
+    }
+}
+
+impl From<WorldError> for StorageError {
+    fn from(e: WorldError) -> Self {
+        Self::World(e)
+    }
+}
 
 pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageError> {
     let path = path.as_ref();
-    let envelope = SaveEnvelope { format_version: FORMAT_VERSION, world: world.snapshot() };
+    let envelope = SaveEnvelope {
+        format_version: FORMAT_VERSION,
+        world: world.snapshot(),
+    };
     let bytes = serde_json::to_vec_pretty(&envelope)?;
     let temp = path.with_extension("lwe-save.tmp");
     {
@@ -47,7 +67,9 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
     }
     // Validate the complete temporary file before replacing the previous save.
     let check: SaveEnvelope = serde_json::from_slice(&fs::read(&temp)?)?;
-    if check.format_version != FORMAT_VERSION { return Err(StorageError::UnsupportedVersion(check.format_version)); }
+    if check.format_version != FORMAT_VERSION {
+        return Err(StorageError::UnsupportedVersion(check.format_version));
+    }
     World::from_snapshot(check.world)?;
     fs::rename(&temp, path)?;
     Ok(())
@@ -55,7 +77,9 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
 
 pub fn load_world(path: impl AsRef<Path>) -> Result<World, StorageError> {
     let envelope: SaveEnvelope = serde_json::from_slice(&fs::read(path)?)?;
-    if envelope.format_version != FORMAT_VERSION { return Err(StorageError::UnsupportedVersion(envelope.format_version)); }
+    if envelope.format_version != FORMAT_VERSION {
+        return Err(StorageError::UnsupportedVersion(envelope.format_version));
+    }
     Ok(World::from_snapshot(envelope.world)?)
 }
 
@@ -65,23 +89,33 @@ mod tests {
     use serde::{Deserialize, Serialize};
 
     #[derive(Debug, PartialEq, Serialize, Deserialize)]
-    struct Position { x: i32, y: i32 }
+    struct Position {
+        x: i32,
+        y: i32,
+    }
 
     #[test]
     fn round_trip_world() {
         let path = std::env::temp_dir().join(format!("lwe-test-{}.save", std::process::id()));
         let mut world = World::new(123);
-        world.register_component_schema("example.position", 1).unwrap();
+        world
+            .register_component_schema("example.position", 1)
+            .unwrap();
         world.start().unwrap();
         let entity = world.create_entity().unwrap();
-        world.attach_component(entity, "example.position", &Position { x: 5, y: 8 }).unwrap();
+        world
+            .attach_component(entity, "example.position", &Position { x: 5, y: 8 })
+            .unwrap();
         world.advance(4).unwrap();
         save_world(&world, &path).unwrap();
         let loaded = load_world(&path).unwrap();
         assert_eq!(loaded.seed(), 123);
         assert_eq!(loaded.tick(), 4);
         assert_eq!(loaded.entity_count(), 1);
-        let position: Position = loaded.get_component(entity, "example.position").unwrap().unwrap();
+        let position: Position = loaded
+            .get_component(entity, "example.position")
+            .unwrap()
+            .unwrap();
         assert_eq!(position, Position { x: 5, y: 8 });
         let _ = fs::remove_file(path);
     }
