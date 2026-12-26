@@ -1,5 +1,7 @@
 # Decisions and Open Questions
 
+> **Decision authority:** this file contains a mixture of earlier preferences and proposals. A row does not mean a feature is implemented or approved for the current milestone. [Project Principles](PROJECT_PRINCIPLES.md), [MVP Product Definition](MVP_PRODUCT_DEFINITION.md), and [Roadmap](ROADMAP.md) govern current priority. When an older long-term preference conflicts with the current small-scope policy, defer it and require a fresh evidence-based decision.
+
 This file distinguishes confirmed project direction from proposals and unresolved implementation choices. A design name does not imply that a subsystem has already been implemented.
 
 ## Confirmed project direction
