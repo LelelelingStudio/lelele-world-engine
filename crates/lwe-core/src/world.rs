@@ -58,7 +58,10 @@ impl std::fmt::Display for WorldError {
                 write!(f, "component schema version must be greater than zero")
             }
             Self::SchemaVersionConflict(id) => {
-                write!(f, "component schema is already registered with another version: {id}")
+                write!(
+                    f,
+                    "component schema is already registered with another version: {id}"
+                )
             }
             Self::UnknownSchema(id) => write!(f, "component schema is not registered: {id}"),
             Self::UnknownEntity(id) => write!(f, "entity does not exist: {}", id.0),
@@ -266,11 +269,7 @@ impl World {
             .components
             .get_mut(&entity)
             .is_some_and(|items| items.remove(schema_id).is_some());
-        if self
-            .components
-            .get(&entity)
-            .is_some_and(BTreeMap::is_empty)
-        {
+        if self.components.get(&entity).is_some_and(BTreeMap::is_empty) {
             self.components.remove(&entity);
         }
         Ok(removed)
@@ -299,11 +298,7 @@ impl World {
         Ok(())
     }
 
-    fn ensure_component_target(
-        &self,
-        entity: EntityId,
-        schema_id: &str,
-    ) -> Result<(), WorldError> {
+    fn ensure_component_target(&self, entity: EntityId, schema_id: &str) -> Result<(), WorldError> {
         if !self.entities.contains(&entity) {
             return Err(WorldError::UnknownEntity(entity));
         }
