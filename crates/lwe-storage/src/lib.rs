@@ -3,9 +3,15 @@
 
 use lwe_core::{ComponentRegistry, World, WorldError, WorldSnapshot};
 use serde::{Deserialize, Serialize};
-use std::{fs, io::Write, path::Path};
+use std::{
+    fs::{self, OpenOptions},
+    io::{self, Write},
+    path::Path,
+    sync::atomic::{AtomicU64, Ordering},
+};
 
 const FORMAT_VERSION: u32 = 1;
+static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Serialize, Deserialize)]
 struct SaveEnvelope {
@@ -52,6 +58,30 @@ impl From<WorldError> for StorageError {
     }
 }
 
+fn create_temp_file(path: &Path) -> Result<(std::path::PathBuf, fs::File), StorageError> {
+    let file_name = path
+        .file_name()
+        .map(|name| name.to_string_lossy())
+        .unwrap_or_else(|| "world-save".into());
+    for _ in 0..32 {
+        let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+        let temp = path.with_file_name(format!(
+            ".{file_name}.{}.{}.tmp",
+            std::process::id(),
+            sequence
+        ));
+        match OpenOptions::new().write(true).create_new(true).open(&temp) {
+            Ok(file) => return Ok((temp, file)),
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(StorageError::Io(error)),
+        }
+    }
+    Err(StorageError::Io(io::Error::new(
+        io::ErrorKind::AlreadyExists,
+        "could not allocate a unique temporary save file",
+    )))
+}
+
 pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageError> {
     let path = path.as_ref();
     let envelope = SaveEnvelope {
@@ -59,20 +89,32 @@ pub fn save_world(world: &World, path: impl AsRef<Path>) -> Result<(), StorageEr
         world: world.snapshot()?,
     };
     let bytes = serde_json::to_vec_pretty(&envelope)?;
-    let temp = path.with_extension("lwe-save.tmp");
-    {
-        let mut file = fs::File::create(&temp)?;
-        file.write_all(&bytes)?;
-        file.sync_all()?;
+    let (temp, mut file) = create_temp_file(path)?;
+
+    let write_result = file
+        .write_all(&bytes)
+        .and_then(|()| file.sync_all());
+    drop(file);
+    if let Err(error) = write_result {
+        let _ = fs::remove_file(&temp);
+        return Err(StorageError::Io(error));
     }
+
     // Validate the complete temporary file before replacing the previous save.
-    let check: SaveEnvelope = serde_json::from_slice(&fs::read(&temp)?)?;
-    if check.format_version != FORMAT_VERSION {
-        return Err(StorageError::UnsupportedVersion(check.format_version));
+    let result = (|| {
+        let check: SaveEnvelope = serde_json::from_slice(&fs::read(&temp)?)?;
+        if check.format_version != FORMAT_VERSION {
+            return Err(StorageError::UnsupportedVersion(check.format_version));
+        }
+        World::from_snapshot(check.world, &world.component_registry())?;
+        fs::rename(&temp, path)?;
+        Ok(())
+    })();
+
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
     }
-    World::from_snapshot(check.world, &world.component_registry())?;
-    fs::rename(&temp, path)?;
-    Ok(())
+    result
 }
 
 pub fn load_world(
