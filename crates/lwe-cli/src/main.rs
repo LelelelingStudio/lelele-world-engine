@@ -13,7 +13,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .nth(1)
         .unwrap_or_else(|| "example-world.lwe-save".into());
     let mut world = World::new(2026);
-    world.register_component_schema("example.position", 1)?;
+    world.register_component_schema::<Position>("example.position", 1)?;
     world.start()?;
 
     let household = world.create_entity()?;
@@ -21,7 +21,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     world.advance(10)?;
     save_world(&world, &path)?;
 
-    let restored = load_world(&path)?;
+    let registry = world.component_registry();
+    let restored = load_world(&path, &registry)?;
     let position: Position = restored
         .get_component(household, "example.position")?
         .ok_or("saved position component was missing")?;
