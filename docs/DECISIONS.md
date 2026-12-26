@@ -184,7 +184,7 @@ Stage A uses a sequential deterministic simulation path; multi-thread determinis
 
 - Systems execute sequentially by ascending explicit order, then registration sequence.
 - Typed component query iteration uses ascending LWE external EntityId where deterministic order is required.
-- Systems declare read/write schema IDs. The scheduler validates those IDs against the world's ComponentRegistry; declarations are metadata only and do not yet enforce or sandbox closure access.
+- Systems declare read/write schema IDs. The scheduler validates those IDs against the world's ComponentRegistry and passes a restricted SystemContext to each closure. The context enforces declarations for its exposed component read, update, query, and iteration methods; future context methods must preserve this boundary.
 - The first system error stops the remaining schedule and reports systems that completed successfully. Changes from completed systems are not rolled back.
 - Parallel execution, conflict-based batching, rollback, and automatic retries are out of scope until a concrete workload and failure model justify them.
 - Logical tick advancement and due-event processing will be integrated in the next Stage A phase; the current CLI demonstration invokes the schedule explicitly.
