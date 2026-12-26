@@ -1,6 +1,6 @@
-# Proposed Repository and Workspace Structure
+# Repository and Workspace Structure
 
-> Status: proposed Stage A layout. This is a target structure, not a claim that these directories or crates already exist.
+> **Status:** the initial workspace exists. This document distinguishes current files from possible future organization; do not create empty crates or directories just to match a diagram.
 
 ## 1. Design rules
 
@@ -11,7 +11,7 @@
 - Keep test fixtures and benchmark workloads separate from production runtime code.
 - Use stable English names for paths, crate names, public identifiers, and serialized keys where practical.
 
-## 2. Initial target tree
+## 2. Current repository and possible growth
 
 ```text
 lelele-world-engine/
@@ -79,7 +79,7 @@ lelele-world-engine/
         └── ci.yml
 ```
 
-The tree may be simplified during the first implementation. Empty directories should not be created merely to match this diagram.
+The committed workspace currently contains `lwe-core`, `lwe-storage`, and `lwe-cli`. A testkit crate, examples, benches, and deeper module directories are not present yet. Add them only when code and tests need them.
 
 ## 3. Initial crate responsibilities
 
@@ -88,6 +88,10 @@ Owns world lifecycle, stable entity IDs, component/system contracts, logical tim
 
 ### `lwe-storage`
 Owns save envelope encoding/decoding, validation, atomic write strategy, backup/recovery behavior, and migration entry points. It consumes a documented world snapshot/export interface; it does not directly mutate live world state while loading.
+
+### Future `lwe-testkit` (not present)
+
+Add this only if shared fixtures or scenario helpers are genuinely reused.
 
 ### `lwe-testkit`
 Owns reusable test fixtures, deterministic seeds, scenario builders, assertions, and small benchmark datasets. It must not become a runtime dependency of shipped applications.
