@@ -6,44 +6,62 @@
 
 - Rust Cargo workspace with three crates: `lwe-core`, `lwe-storage`, and `lwe-cli`.
 - Basic world lifecycle and independent world state.
-- World-local monotonic entity ID allocation.
+- World-local monotonic external entity IDs, mapped to internal ECS handles.
 - Integer logical tick counter.
 - In-memory event queue with stable ordering by tick, priority, and sequence.
 - Initial versioned JSON save envelope and load validation.
-- Minimal CLI demonstration.
-- GitHub Actions workflow configured for formatting, Clippy, and tests.
+- Typed component registry with stable schema IDs and positive versions.
+- `hecs 0.11.4` runtime component storage in the Stage A branch.
+- Typed component attach, owned read, update, remove, presence query, and deterministic two-component mutable iteration.
+- Snapshot serialization through the LWE schema registry; restore requires the matching component registry.
+- CLI example that creates, saves, reloads, and reads a typed component.
+- GitHub Actions workflow configured for formatting, Clippy, workspace tests, and a diagnostic ECS comparison.
 
-## Component data contract — implementation in progress
+## Component data contract — validated prototype
 
-A first implementation is present on the `feat/component-data-contract` branch. It passed formatting, Clippy, and all workspace tests in GitHub Actions run `51945982432` on 2026-12-26. The ECS library comparison is still pending before treating this as a long-term storage decision. It currently includes:
+The `feat/component-data-contract` branch replaces the first JSON/BTreeMap runtime prototype with `hecs` typed storage. The branch passed formatting, Clippy, workspace tests, and the diagnostic comparison in GitHub Actions run `51947185946` on 2026-12-26. A subsequent test-only change adds additional registry-conflict cases and is awaiting its own CI result.
 
-- Stable string schema IDs with positive versions and conflicting-version rejection.
-- Entity-owned JSON component values behind World methods.
-- Attach, owned read, replace/update, remove, and component-presence query operations.
-- Validation for unknown entities/schemas, duplicate attachment, and malformed snapshots.
-- Component schema and values included in WorldSnapshot; new snapshot fields default when reading earlier development snapshots.
-- Component mutation is limited to running or paused worlds.
+Current behavior:
 
-This is an initial internal prototype, not a stable public API or a final ECS choice. A comparison with a mature ECS library remains required before making a long-term storage decision.
+- `ComponentRegistry` maps stable string schema IDs and versions to concrete Rust component types.
+- One Rust component type may be registered under one schema ID; conflicting versions, duplicate type registrations, and type mismatches are rejected.
+- The runtime uses `hecs`; LWE retains its own monotonic external `EntityId` and maps it to internal ECS handles.
+- Component data is serialized into versioned JSON snapshot entries through registered type-specific adapters.
+- Restoring a snapshot requires a compatible `ComponentRegistry`; serialized data alone cannot reconstruct Rust component types.
+- `for_each2_mut` provides a typed hot path for systems that mutate one component while reading another. It processes matching entities in ascending external entity-ID order.
+- `get_component` returns an owned clone and is intended for occasional/random access, not high-frequency system loops.
+
+This is an initial runtime choice, not a stable public API or permanent architecture commitment. The system scheduler, event integration, and full save/recovery path remain incomplete.
+
+## ECS comparison notes
+
+A diagnostic workload used 5,000 entities, two components per entity, and 20 update passes on a GitHub-hosted x86-64 Linux runner.
+
+- The original JSON/BTreeMap prototype measured 7.177 ms setup and 81.762 ms for the update loop.
+- A raw `hecs` typed query measured 0.420 ms setup and 0.082 ms for updates in that initial comparison.
+- After moving to `hecs`, the LWE wrapper's ordered typed query measured 1.932 ms setup and 3.371 ms for updates; raw `hecs` measured 0.222 ms and 0.132 ms in that later run.
+
+These are single-run diagnostic observations, not performance claims. The comparisons are not perfectly equivalent: LWE additionally maintains stable external IDs, schema checks, and deterministic entity ordering. No Apple Silicon/M1 benchmark has been run. The current choice is to use `hecs` as the runtime storage foundation while retaining LWE-owned schema identity, entity identity, snapshot format, and sequential scheduling policy.
 
 ## Not yet implemented or not yet verified
 
-- System scheduling and execution.
-- Integration between world ticks and event processing.
+- General sequential system registration and scheduling.
+- Integration between world ticks and due-event processing.
 - Event queue persistence.
 - Built-in module descriptors and dependency validation.
-- Complete coherent-world snapshot semantics.
+- Complete coherent-world snapshot semantics, including pending events.
 - Platform-specific crash/interruption recovery guarantees.
 - Stable public API or stable save-format compatibility.
-- Reproducible performance baselines or capacity claims.
-- End-to-end create → mutate → advance → save → reload → continue test.
+- Reproducible performance baselines on the target Apple Silicon device.
+- End-to-end create → mutate → advance → process event → save → reload → continue test.
 
 ## CI status
 
 - The repository's Git transport uses SHA-256 object IDs. The default `actions/checkout` initialization used SHA-1 and failed with an object-format mismatch.
 - The workflow now initializes a SHA-256 Git repository before fetching the named branch.
-- Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in GitHub Actions run `51945674244` on 2026-12-26.
-- Component branch commit `86fd5289462453c18110445a6337a8352d4cd8f366ae41d6746c2fcb4655e96c` passed formatting, Clippy, and workspace tests in run `51945982432`.
+- Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in run `51945674244`.
+- The typed hecs branch passed formatting, Clippy, tests, and the diagnostic comparison in run `51947185946`.
+- The latest registry-conflict test addition requires a fresh CI run before it is considered verified.
 
 ## Current commands
 
@@ -52,6 +70,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo run -p lwe-cli
+cargo run --release -p lwe-core --example ecs_comparison
 ```
 
 Record actual command output and toolchain version when testing locally. Update this document only after checking the code and results.
@@ -59,6 +78,8 @@ Record actual command output and toolchain version when testing locally. Update 
 ## Known limitations
 
 - The JSON save format is an initial development format, not a compatibility promise.
+- The snapshot currently stores registered component data; pending events are not yet part of a coherent snapshot.
+- Component restoration requires a matching typed registry supplied by the caller.
 - Atomic replacement and recovery behavior require platform-specific tests.
 - The CLI is a developer harness, not a production launcher.
-- No performance claims are made.
+- No performance claims or capacity guarantees are made.
