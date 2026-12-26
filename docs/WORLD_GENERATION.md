@@ -1,5 +1,7 @@
 # Procedural World Generation and Seed System
 
+> Project posture and prioritization: [Project Principles](PROJECT_PRINCIPLES.md). This document is a design proposal, not evidence of an implemented capability or a commitment to the current milestone.
+
 ## 1. LWGS — Lelele World Generation System
 
 LWGS is the proposed system for generating coherent worlds rather than isolated random objects.
