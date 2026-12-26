@@ -61,7 +61,10 @@ impl std::fmt::Display for WorldError {
                 write!(f, "component schema version must be greater than zero")
             }
             Self::SchemaVersionConflict(id) => {
-                write!(f, "component schema is already registered with another version: {id}")
+                write!(
+                    f,
+                    "component schema is already registered with another version: {id}"
+                )
             }
             Self::ComponentTypeMismatch(id) => {
                 write!(f, "component type does not match registered schema: {id}")
