@@ -23,16 +23,16 @@ pub struct ComponentEntry {
     pub data: Value,
 }
 
-type QueryEntitiesFn = fn(&HecsWorld, &HashMap<HecsEntity, EntityId>) -> Vec<EntityId>;
-type ComponentCountFn = fn(&HecsWorld) -> usize;
-type HasComponentFn = fn(&HecsWorld, HecsEntity) -> bool;
-type SerializeComponentsFn = fn(
+pub(crate) type QueryEntitiesFn = fn(&HecsWorld, &HashMap<HecsEntity, EntityId>) -> Vec<EntityId>;
+pub(crate) type ComponentCountFn = fn(&HecsWorld) -> usize;
+pub(crate) type HasComponentFn = fn(&HecsWorld, HecsEntity) -> bool;
+pub(crate) type SerializeComponentsFn = fn(
     &HecsWorld,
     &HashMap<HecsEntity, EntityId>,
     &str,
     u32,
 ) -> Result<Vec<ComponentEntry>, WorldError>;
-type DeserializeComponentFn =
+pub(crate) type DeserializeComponentFn =
     fn(&mut HecsWorld, HecsEntity, &Value) -> Result<(), WorldError>;
 
 #[derive(Clone, Copy, Debug)]
