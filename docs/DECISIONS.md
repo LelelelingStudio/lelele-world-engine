@@ -65,7 +65,9 @@ This file distinguishes confirmed project direction from proposals and unresolve
 | Goals and tasks | LGOI is accepted as a general goal/task system for individuals and organizations |
 | Distributor autonomy | Downstream product teams may control their own packaging, official catalogs, mod services, branding, and release channels within component license terms |
 | Distribution management | LWEDM means LeleleWorldEngine Distribution Management; it is LWE-specific, not studio-wide |
-| Languages | Simplified Chinese and English at minimum |\n| Current license | Apache License 2.0 for the current repository and releases; future license changes require a separate decision and must respect existing grants and contributor rights |\n| Brand presentation | A unified LWE startup animation is a long-term product/branding goal; Apache-2.0 does not make splash-screen display mandatory for downstream products |
+| Languages | Simplified Chinese and English at minimum |
+| Current license | Apache License 2.0 for the current repository and releases; future license changes require a separate decision and must respect existing grants and contributor rights |
+| Brand presentation | A unified LWE startup animation is a long-term product/branding goal; Apache-2.0 does not make splash-screen display mandatory for downstream products |
 
 ## First MVP product definition
 
