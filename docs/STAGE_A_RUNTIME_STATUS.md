@@ -19,7 +19,7 @@
 
 ## Component data contract — validated prototype
 
-The `feat/component-data-contract` branch replaces the first JSON/BTreeMap runtime prototype with `hecs` typed storage. The branch passed formatting, Clippy, workspace tests, and the diagnostic comparison in GitHub Actions run `51947185946` on 2026-12-26. A subsequent test-only change adds additional registry-conflict cases and is awaiting its own CI result.
+The `feat/component-data-contract` branch replaces the first JSON/BTreeMap runtime prototype with `hecs` typed storage. The latest branch commit `4390a0a606d14da950740350541441ff08c146d1cd7af74afec27d97480be671` passed formatting, Clippy, workspace tests, and the diagnostic comparison in GitHub Actions run `51947390957` on 2026-12-26.
 
 Current behavior:
 
@@ -39,7 +39,7 @@ A diagnostic workload used 5,000 entities, two components per entity, and 20 upd
 
 - The original JSON/BTreeMap prototype measured 7.177 ms setup and 81.762 ms for the update loop.
 - A raw `hecs` typed query measured 0.420 ms setup and 0.082 ms for updates in that initial comparison.
-- After moving to `hecs`, the LWE wrapper's ordered typed query measured 1.932 ms setup and 3.371 ms for updates; raw `hecs` measured 0.222 ms and 0.132 ms in that later run.
+- After moving to `hecs` and adding the deterministic ordered query path, the latest run measured 1.196 ms setup and 1.323 ms for the LWE ordered query; raw `hecs` measured 0.135 ms and 0.068 ms in the same run.
 
 These are single-run diagnostic observations, not performance claims. The comparisons are not perfectly equivalent: LWE additionally maintains stable external IDs, schema checks, and deterministic entity ordering. No Apple Silicon/M1 benchmark has been run. The current choice is to use `hecs` as the runtime storage foundation while retaining LWE-owned schema identity, entity identity, snapshot format, and sequential scheduling policy.
 
@@ -60,8 +60,7 @@ These are single-run diagnostic observations, not performance claims. The compar
 - The repository's Git transport uses SHA-256 object IDs. The default `actions/checkout` initialization used SHA-1 and failed with an object-format mismatch.
 - The workflow now initializes a SHA-256 Git repository before fetching the named branch.
 - Main baseline commit `8fb2f2a414b6b5b3affbe408e4b6361e35476054d163de8c374bffb90d3538a3` passed formatting, Clippy, and workspace tests in run `51945674244`.
-- The typed hecs branch passed formatting, Clippy, tests, and the diagnostic comparison in run `51947185946`.
-- The latest registry-conflict test addition requires a fresh CI run before it is considered verified.
+- The latest typed hecs branch passed formatting, Clippy, workspace tests, and the diagnostic comparison in run `51947390957`.
 
 ## Current commands
 
