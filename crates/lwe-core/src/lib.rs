@@ -23,6 +23,9 @@ mod tests {
     #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
     struct Health(u32);
 
+    #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+    struct Velocity(i32);
+
     #[test]
     fn world_lifecycle_entities_and_ticks() {
         let mut world = World::new(42);
@@ -132,6 +135,66 @@ mod tests {
         assert!(world
             .update_component(EntityId(999), "example.position", &Position { x: 1, y: 1 })
             .is_err());
+    }
+
+    #[test]
+    fn typed_query_mutates_matching_entities_in_stable_order() {
+        let mut world = World::new(15);
+        world
+            .register_component_schema::<Position>("example.position", 1)
+            .unwrap();
+        world
+            .register_component_schema::<Velocity>("example.velocity", 1)
+            .unwrap();
+        world.start().unwrap();
+
+        let first = world.create_entity().unwrap();
+        let skipped = world.create_entity().unwrap();
+        let third = world.create_entity().unwrap();
+        world
+            .attach_component(first, "example.position", &Position { x: 0, y: 0 })
+            .unwrap();
+        world
+            .attach_component(first, "example.velocity", &Velocity(2))
+            .unwrap();
+        world
+            .attach_component(skipped, "example.position", &Position { x: 10, y: 0 })
+            .unwrap();
+        world
+            .attach_component(third, "example.position", &Position { x: 20, y: 0 })
+            .unwrap();
+        world
+            .attach_component(third, "example.velocity", &Velocity(3))
+            .unwrap();
+
+        let mut visited = Vec::new();
+        world
+            .for_each2_mut::<Position, Velocity, _>(
+                "example.position",
+                "example.velocity",
+                |entity, position, velocity| {
+                    visited.push(entity);
+                    position.x += velocity.0;
+                },
+            )
+            .unwrap();
+
+        assert_eq!(visited, vec![first, third]);
+        let first_position: Position = world
+            .get_component(first, "example.position")
+            .unwrap()
+            .unwrap();
+        let skipped_position: Position = world
+            .get_component(skipped, "example.position")
+            .unwrap()
+            .unwrap();
+        let third_position: Position = world
+            .get_component(third, "example.position")
+            .unwrap()
+            .unwrap();
+        assert_eq!(first_position.x, 2);
+        assert_eq!(skipped_position.x, 10);
+        assert_eq!(third_position.x, 23);
     }
 
     #[test]
